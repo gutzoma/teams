@@ -1,0 +1,6 @@
+docker-compose.yml
+.env    
+/backend/node_modules
+/backend/config/
+/backend/uploads/
+/mysql/

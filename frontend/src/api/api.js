@@ -1,0 +1,72 @@
+import axios from 'axios'
+
+const API_BASE = '/api'
+
+const api = axios.create({
+  baseURL: API_BASE,
+  headers: { 'Content-Type': 'application/json' },
+})
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('sb_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+api.interceptors.response.use(
+  (res) => res.data,
+  (err) => {
+    if (err.response?.status === 401) {
+      localStorage.removeItem('sb_token')
+      localStorage.removeItem('sb_user')
+      window.location.href = '/admin/login'
+    }
+    return Promise.reject(err.response?.data || err)
+  }
+)
+
+// Auth
+export const login   = (data)  => api.post('/auth/login', data)
+export const getMe   = ()      => api.get('/auth/me')
+
+// News
+export const getNews       = (params) => api.get('/news', { params })
+export const getNewsItem   = (id)     => api.get(`/news/${id}`)
+export const createNews    = (data)   => api.post('/news', data)
+export const updateNews    = (id, d)  => api.put(`/news/${id}`, d)
+export const deleteNews    = (id)     => api.delete(`/news/${id}`)
+
+// Banners
+export const getBanners    = (params) => api.get('/banners', { params })
+export const createBanner  = (data)   => api.post('/banners', data)
+export const updateBanner  = (id, d)  => api.put(`/banners/${id}`, d)
+export const deleteBanner  = (id)     => api.delete(`/banners/${id}`)
+
+// Teams
+export const getTeams      = ()       => api.get('/teams')
+export const getTeam       = (id)     => api.get(`/teams/${id}`)
+export const createTeam    = (data)   => api.post('/teams', data)
+export const updateTeam    = (id, d)  => api.put(`/teams/${id}`, d)
+export const deleteTeam    = (id)     => api.delete(`/teams/${id}`)
+
+// Players
+export const getPlayers    = (params) => api.get('/players', { params })
+export const getPlayer     = (id)     => api.get(`/players/${id}`)
+export const createPlayer  = (data)   => api.post('/players', data)
+export const updatePlayer  = (id, d)  => api.put(`/players/${id}`, d)
+export const deletePlayer  = (id)     => api.delete(`/players/${id}`)
+
+// Events
+export const getEvents     = (params) => api.get('/events', { params })
+export const createEvent   = (data)   => api.post('/events', data)
+export const updateEvent   = (id, d)  => api.put(`/events/${id}`, d)
+export const deleteEvent   = (id)     => api.delete(`/events/${id}`)
+
+// Upload
+export const uploadFile = (file) => {
+  const form = new FormData()
+  form.append('file', file)
+  return api.post('/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+}
+
+export default api

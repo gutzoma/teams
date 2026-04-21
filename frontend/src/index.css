@@ -1,0 +1,269 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ─────────────────────────────────────────── */
+:root {
+  --brand:        #0060e6;
+  --brand-dark:   #001540;
+  --grass:        #1a7a2e;
+  --dirt:         #c4832a;
+  --gold:         #f5c518;
+  --glass:        rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #050a14;
+  color: #e8eaf0;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Custom cursor ────────────────────────────────── */
+.cursor {
+  width: 20px; height: 20px;
+  border: 2px solid white;
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transform: translate(-50%, -50%);
+}
+.cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--brand);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.05s ease;
+}
+.cursor.hover {
+  transform: translate(-50%, -50%) scale(2.5);
+  background: rgba(0,96,230,0.15);
+  border-color: var(--brand);
+}
+
+/* ── Glass card ───────────────────────────────────── */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.glass-card:hover {
+  border-color: rgba(0,96,230,0.4);
+  box-shadow: 0 20px 60px rgba(0,96,230,0.15), 0 0 0 1px rgba(0,96,230,0.2);
+}
+
+/* ── Section titles ───────────────────────────────── */
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  background: linear-gradient(135deg, #ffffff 0%, #93b4ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.section-sub {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* ── Gradient text ────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, #60aaff 0%, #ffffff 50%, #60aaff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Buttons (plain CSS — avoids @apply opacity/shadow issues) ── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: white;
+  background-color: #0049c4;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 24px rgba(0,73,196,0.3);
+  text-decoration: none;
+}
+.btn-primary:hover {
+  background-color: #0060e6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,96,230,0.4);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: white;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+.btn-outline:hover {
+  border-color: #60aaff;
+  background: rgba(0,96,230,0.1);
+  transform: translateY(-2px);
+}
+
+/* ── News ticker ──────────────────────────────────── */
+.ticker-wrapper { white-space: nowrap; overflow: hidden; }
+.ticker-inner {
+  display: inline-block;
+  animation: ticker 40s linear infinite;
+}
+.ticker-inner:hover { animation-play-state: paused; }
+
+/* ── Parallax ─────────────────────────────────────── */
+.parallax-section { position: relative; overflow: hidden; }
+.parallax-bg { position: absolute; inset: -20%; will-change: transform; }
+
+/* ── Reveal ───────────────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(40px); }
+.reveal.visible {
+  opacity: 1; transform: translateY(0);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* ── Scrollbar ────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #050a14; }
+::-webkit-scrollbar-thumb { background: var(--brand); border-radius: 3px; }
+
+/* ── Admin sidebar ────────────────────────────────── */
+.admin-sidebar {
+  background: linear-gradient(180deg, #050a14 0%, #001540 100%);
+  border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ── Form inputs ──────────────────────────────────── */
+.form-input {
+  @apply w-full border rounded-lg px-4 text-white
+         focus:outline-none transition-colors duration-200;
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+.form-input::placeholder { color: rgba(255,255,255,0.3); }
+.form-input:focus { border-color: #60aaff; }
+
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 0.375rem;
+}
+
+.form-select {
+  @apply w-full border rounded-lg px-4 text-white
+         focus:outline-none transition-colors duration-200;
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  appearance: none;
+}
+.form-select:focus { border-color: #60aaff; }
+.form-select option { background: #0c1a2e; }
+
+/* ── Data table ───────────────────────────────────── */
+.data-table { width: 100%; font-size: 0.875rem; }
+.data-table th {
+  text-align: left;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.data-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.8);
+}
+.data-table tr:hover td { background: rgba(255,255,255,0.04); }
+
+/* ── Stadium field lines ──────────────────────────── */
+.field-lines::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent, transparent 40px,
+    rgba(255,255,255,0.02) 40px,
+    rgba(255,255,255,0.02) 41px
+  );
+  pointer-events: none;
+}
+
+/* ── Hero vignette ────────────────────────────────── */
+.hero-vignette {
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(5,10,20,0.8) 100%);
+}
+
+/* ── Badges ───────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.badge-news     { background: rgba(0,73,196,0.3);   color: #93b4ff; border: 1px solid rgba(0,96,230,0.3); }
+.badge-historia { background: rgba(180,100,0,0.3);  color: #fcd34d; border: 1px solid rgba(217,119,6,0.3); }
+.badge-analisis { background: rgba(5,150,105,0.3);  color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+.badge-juego    { background: rgba(185,28,28,0.3);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+/* ── Spinner ──────────────────────────────────────── */
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid rgba(255,255,255,0.1);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Glow line ────────────────────────────────────── */
+.glow-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brand), transparent);
+}

@@ -1,0 +1,392 @@
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useForm } from 'react-hook-form'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Plus, Pencil, Trash2, X, Upload, MapPin, Star, Link2 } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { getTeams, createTeam, updateTeam, deleteTeam, uploadFile } from '../api/api'
+
+function TeamForm({ item, onClose }) {
+  const qc = useQueryClient()
+  const isEdit = !!item
+  const [uploading, setUploading] = useState(false)
+  const [tab, setTab] = useState('team')
+
+  // venue comes as `item.venue` from list endpoint, or `item.venues[0]` from detail endpoint
+  const venue = item?.venue ?? item?.venues?.[0] ?? null
+
+  const { register, handleSubmit, setValue, watch } = useForm({
+    defaultValues: {
+      name:            item?.name            ?? '',
+      city:            item?.city            ?? '',
+      country:         item?.country         ?? '',
+      league:          item?.league          ?? '',
+      division:        item?.division        ?? '',
+      founded_year:    item?.founded_year    ?? '',
+      description:     item?.description     ?? '',
+      logo:            item?.logo            ?? '',
+      primary_color:   item?.primary_color   ?? '#003087',
+      secondary_color: item?.secondary_color ?? '#FFFFFF',
+      championships:   item?.championships   ?? 0,
+      featured:        item?.featured        ?? 0,
+      // Venue
+      venue_name:     venue?.name         ?? '',
+      venue_city:     venue?.city         ?? '',
+      venue_country:  venue?.country      ?? '',
+      venue_capacity: venue?.capacity     ?? '',
+      venue_surface:  venue?.surface      ?? 'natural',
+      venue_year:     venue?.opened_year  ?? '',
+      venue_desc:     venue?.description  ?? '',
+      venue_image:    venue?.image        ?? '',
+      venue_map_url:  venue?.map_url      ?? '',
+    },
+  })
+
+  const logoUrl   = watch('logo')
+  const venueImg  = watch('venue_image')
+  const featured  = watch('featured')
+
+  const mutation = useMutation({
+    mutationFn: (d) => {
+      const body = {
+        name:            d.name,
+        city:            d.city,
+        country:         d.country,
+        league:          d.league,
+        division:        d.division,
+        founded_year:    d.founded_year ? parseInt(d.founded_year) : null,
+        description:     d.description,
+        logo:            d.logo,
+        primary_color:   d.primary_color,
+        secondary_color: d.secondary_color,
+        championships:   parseInt(d.championships ?? 0),
+        featured:        d.featured ? 1 : 0,
+        venue: d.venue_name ? {
+          name:        d.venue_name,
+          city:        d.venue_city,
+          country:     d.venue_country,
+          capacity:    d.venue_capacity ? parseInt(d.venue_capacity) : null,
+          surface:     d.venue_surface,
+          opened_year: d.venue_year ? parseInt(d.venue_year) : null,
+          description: d.venue_desc,
+          image:       d.venue_image,
+          map_url:     d.venue_map_url || null,
+        } : undefined,
+      }
+      return isEdit ? updateTeam(item.id, body) : createTeam(body)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['teams-home'] })
+      qc.invalidateQueries({ queryKey: ['admin-teams'] })
+      qc.invalidateQueries({ queryKey: ['teams-list'] })
+      toast.success(isEdit ? 'Equipo actualizado' : 'Equipo creado')
+      onClose()
+    },
+    onError: (e) => toast.error(e?.message ?? 'Error'),
+  })
+
+  const handleUpload = async (e, field) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploading(true)
+    try {
+      const res = await uploadFile(file)
+      setValue(field, res.data.url)
+      toast.success('Imagen subida')
+    } catch { toast.error('Error al subir') }
+    finally { setUploading(false) }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center p-4 overflow-y-auto">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="glass-card p-6 w-full max-w-2xl my-8"
+      >
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-xl font-bold text-white">{isEdit ? 'Editar Equipo' : 'Nuevo Equipo'}</h2>
+          <button onClick={onClose} className="p-2 text-white/50 hover:text-white"><X size={20} /></button>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-1 mb-6 bg-white/5 p-1 rounded-xl">
+          {[['team','Equipo'],['venue','Estadio']].map(([key, label]) => (
+            <button
+              key={key} type="button"
+              onClick={() => setTab(key)}
+              className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
+                tab === key ? 'bg-brand-600 text-white' : 'text-white/40 hover:text-white'
+              }`}
+            >
+              {label}
+              {key === 'venue' && venue?.name && (
+                <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
+          {tab === 'team' && (
+            <>
+              {/* Featured toggle */}
+              <label className="flex items-center gap-3 p-3 rounded-xl bg-white/5 cursor-pointer select-none">
+                <input type="checkbox" {...register('featured')} className="hidden" />
+                <div
+                  onClick={() => setValue('featured', featured ? 0 : 1)}
+                  className={`w-12 h-6 rounded-full transition-colors relative ${featured ? 'bg-amber-500' : 'bg-white/10'}`}
+                >
+                  <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${featured ? 'left-7' : 'left-1'}`} />
+                </div>
+                <div>
+                  <p className="text-white text-sm font-medium flex items-center gap-1">
+                    <Star size={14} className={featured ? 'text-amber-400 fill-amber-400' : 'text-white/30'} />
+                    Destacado en Home
+                  </p>
+                  <p className="text-white/30 text-xs">Aparece en la sección de equipos del inicio</p>
+                </div>
+              </label>
+
+              <div>
+                <label className="form-label">Nombre del Equipo *</label>
+                <input type="text" className="form-input" {...register('name', { required: true })} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="form-label">Ciudad</label>
+                  <input type="text" className="form-input" {...register('city')} />
+                </div>
+                <div>
+                  <label className="form-label">País</label>
+                  <input type="text" className="form-input" {...register('country')} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="form-label">Liga</label>
+                  <input type="text" className="form-input" placeholder="American League..." {...register('league')} />
+                </div>
+                <div>
+                  <label className="form-label">División</label>
+                  <input type="text" className="form-input" placeholder="AL East..." {...register('division')} />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="form-label">Año Fundación</label>
+                  <input type="number" className="form-input" {...register('founded_year')} />
+                </div>
+                <div>
+                  <label className="form-label">Campeonatos</label>
+                  <input type="number" className="form-input" {...register('championships')} />
+                </div>
+                <div>
+                  <label className="form-label">Color Primario</label>
+                  <input type="color" className="form-input h-10 p-1 cursor-pointer" {...register('primary_color')} />
+                </div>
+              </div>
+              <div>
+                <label className="form-label">Descripción</label>
+                <textarea rows={3} className="form-input resize-none" {...register('description')} />
+              </div>
+              <div>
+                <label className="form-label">Logo</label>
+                <div className="flex gap-2">
+                  <input type="text" className="form-input" placeholder="URL del logo..." {...register('logo')} />
+                  <label className="btn-outline cursor-pointer flex-shrink-0 text-sm">
+                    <Upload size={14} />
+                    <input type="file" accept="image/*" className="hidden" onChange={e => handleUpload(e, 'logo')} />
+                  </label>
+                </div>
+                {logoUrl && <img src={logoUrl} className="mt-2 h-16 object-contain" alt="logo" />}
+              </div>
+            </>
+          )}
+
+          {tab === 'venue' && (
+            <>
+              <div>
+                <label className="form-label">Nombre del Estadio</label>
+                <input type="text" className="form-input" {...register('venue_name')} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="form-label">Ciudad</label>
+                  <input type="text" className="form-input" {...register('venue_city')} />
+                </div>
+                <div>
+                  <label className="form-label">País</label>
+                  <input type="text" className="form-input" {...register('venue_country')} />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="form-label">Capacidad</label>
+                  <input type="number" className="form-input" {...register('venue_capacity')} />
+                </div>
+                <div>
+                  <label className="form-label">Superficie</label>
+                  <select className="form-select" {...register('venue_surface')}>
+                    <option value="natural">Natural</option>
+                    <option value="artificial">Artificial</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="form-label">Inaugurado</label>
+                  <input type="number" className="form-input" {...register('venue_year')} />
+                </div>
+              </div>
+
+              {/* Map URL — replaces lat/lng */}
+              <div>
+                <label className="form-label">URL de Google Maps</label>
+                <p className="text-white/30 text-xs mb-1">
+                  Abre Google Maps, busca el estadio, copia la URL y pégala aquí
+                </p>
+                <div className="flex gap-2 items-center">
+                  <Link2 size={16} className="text-white/30 flex-shrink-0" />
+                  <input
+                    type="url"
+                    className="form-input"
+                    placeholder="https://maps.google.com/..."
+                    {...register('venue_map_url')}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="form-label">Descripción</label>
+                <textarea rows={3} className="form-input resize-none" {...register('venue_desc')} />
+              </div>
+              <div>
+                <label className="form-label">Foto del Estadio</label>
+                <div className="flex gap-2">
+                  <input type="text" className="form-input" placeholder="URL..." {...register('venue_image')} />
+                  <label className="btn-outline cursor-pointer flex-shrink-0 text-sm">
+                    <Upload size={14} />
+                    <input type="file" accept="image/*" className="hidden" onChange={e => handleUpload(e, 'venue_image')} />
+                  </label>
+                </div>
+                {venueImg && <img src={venueImg} className="mt-2 h-28 rounded-lg object-cover" alt="venue" />}
+              </div>
+            </>
+          )}
+
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={onClose} className="btn-outline">Cancelar</button>
+            <button type="submit" disabled={mutation.isPending} className="btn-primary disabled:opacity-50">
+              {mutation.isPending ? 'Guardando...' : (isEdit ? 'Actualizar' : 'Crear Equipo')}
+            </button>
+          </div>
+        </form>
+      </motion.div>
+    </div>
+  )
+}
+
+export default function TeamManager() {
+  const qc = useQueryClient()
+  const [form, setForm] = useState(null)
+
+  const { data, isLoading } = useQuery({ queryKey: ['admin-teams'], queryFn: getTeams })
+  const teams = data?.data ?? []
+
+  const deleteMut = useMutation({
+    mutationFn: deleteTeam,
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-teams'] }); toast.success('Equipo eliminado') },
+    onError: () => toast.error('Error al eliminar'),
+  })
+
+  const featuredMut = useMutation({
+    mutationFn: ({ id, featured }) => updateTeam(id, { featured }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-teams'] })
+      qc.invalidateQueries({ queryKey: ['teams-home'] })
+      qc.invalidateQueries({ queryKey: ['teams-list'] })
+    },
+    onError: () => toast.error('Error'),
+  })
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-white">Equipos</h1>
+        <button onClick={() => setForm('new')} className="btn-primary text-sm">
+          <Plus size={16} /> Nuevo Equipo
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-16"><div className="spinner" /></div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {teams.length === 0 ? (
+            <p className="text-white/30 col-span-3 text-center py-16">No hay equipos registrados</p>
+          ) : teams.map((team, i) => (
+            <motion.div
+              key={team.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05 }}
+              className="glass-card overflow-hidden"
+            >
+              <div
+                className="h-1.5"
+                style={{ background: `linear-gradient(90deg, ${team.primary_color}, ${team.secondary_color})` }}
+              />
+              <div className="p-5 flex items-start gap-4">
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+                  style={{ background: `${team.primary_color}20` }}
+                >
+                  {team.logo
+                    ? <img src={team.logo} className="w-9 h-9 object-contain" alt="" />
+                    : team.name.charAt(0)
+                  }
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-white truncate">{team.name}</p>
+                    {team.featured == 1 && (
+                      <Star size={12} className="text-amber-400 fill-amber-400 flex-shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-sm text-white/40 flex items-center gap-1">
+                    <MapPin size={12} /> {team.city}, {team.country}
+                  </p>
+                  {team.venue && (
+                    <p className="text-xs text-white/25 mt-1">🏟 {team.venue.name}</p>
+                  )}
+                </div>
+                <div className="flex gap-1 flex-shrink-0">
+                  <button
+                    onClick={() => featuredMut.mutate({ id: team.id, featured: team.featured == 1 ? 0 : 1 })}
+                    title={team.featured == 1 ? 'Quitar de home' : 'Destacar en home'}
+                    className={`p-1.5 transition-colors ${team.featured == 1 ? 'text-amber-400' : 'text-white/20 hover:text-amber-400'}`}
+                  >
+                    <Star size={15} className={team.featured == 1 ? 'fill-amber-400' : ''} />
+                  </button>
+                  <button onClick={() => setForm(team)} className="p-1.5 text-white/40 hover:text-brand-400 transition-colors">
+                    <Pencil size={15} />
+                  </button>
+                  <button
+                    onClick={() => { if(confirm(`¿Eliminar ${team.name}?`)) deleteMut.mutate(team.id) }}
+                    className="p-1.5 text-white/40 hover:text-red-400 transition-colors"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+
+      <AnimatePresence>
+        {form && <TeamForm item={form === 'new' ? null : form} onClose={() => setForm(null)} />}
+      </AnimatePresence>
+    </div>
+  )
+}
