@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Pencil, Trash2, X, Upload, Star } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Upload, Star, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getPlayers, getTeams, createPlayer, updatePlayer, deletePlayer, uploadFile } from '../api/api'
 
@@ -232,8 +232,9 @@ function PlayerForm({ item, onClose }) {
 
 export default function PlayerManager() {
   const qc = useQueryClient()
-  const [form,       setForm]       = useState(null)
-  const [teamFilter, setTeamFilter] = useState('')
+  const [form,        setForm]       = useState(null)
+  const [teamFilter,  setTeamFilter] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const { data: teamsData } = useQuery({ queryKey: ['teams-home'], queryFn: getTeams })
   const teams = teamsData?.data ?? []
@@ -243,6 +244,13 @@ export default function PlayerManager() {
     queryFn: () => getPlayers(teamFilter ? { team_id: teamFilter } : {}),
   })
   const players = data?.data ?? []
+  const filteredPlayers = searchQuery.trim()
+    ? players.filter(p =>
+        p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.nickname?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.position?.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : players
 
   const deleteMut = useMutation({
     mutationFn: deletePlayer,
@@ -260,7 +268,22 @@ export default function PlayerManager() {
       </div>
 
       <div className="glass-card p-6">
-        <div className="mb-5">
+        <div className="mb-5 flex flex-wrap gap-3">
+          <div className="relative flex-1 min-w-[180px] max-w-xs">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Buscar jugador..."
+              className="form-input pl-9 w-full"
+            />
+            {searchQuery && (
+              <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">
+                <X size={13} />
+              </button>
+            )}
+          </div>
           <select
             className="form-select max-w-xs"
             value={teamFilter}
@@ -289,9 +312,11 @@ export default function PlayerManager() {
                 </tr>
               </thead>
               <tbody>
-                {players.length === 0 ? (
-                  <tr><td colSpan={8} className="text-center text-white/30 py-10">Sin jugadores</td></tr>
-                ) : players.map(p => (
+                {filteredPlayers.length === 0 ? (
+                  <tr><td colSpan={8} className="text-center text-white/30 py-10">
+                    {searchQuery ? 'Sin resultados' : 'Sin jugadores'}
+                  </td></tr>
+                ) : filteredPlayers.map(p => (
                   <tr key={p.id}>
                     <td className="font-display text-xl text-white/50">{p.number ?? '–'}</td>
                     <td>

@@ -8,6 +8,7 @@ const navLinks = [
   { label: 'Noticias',    href: '/noticias' },
   { label: 'Equipos',     href: '/equipos' },
   { label: 'Encuentros',  href: '/encuentros' },
+  { label: 'Estadios',    href: '/estadios' },
   { label: 'Tienda',      href: '/tienda' },
 ]
 

@@ -146,10 +146,12 @@ export default function Tienda() {
   const [showFilters, setShowFilters] = useState(false)
   const [page,        setPage]        = useState(1)
   const [allProducts, setAllProducts] = useState([])
-  const loaderRef = useRef(null)
+  const loaderRef    = useRef(null)
+  const isMounted    = useRef(false)
 
-  // Debounce search
+  // Debounce search — skip on initial mount to avoid clearing products before they load
   useEffect(() => {
+    if (!isMounted.current) { isMounted.current = true; return }
     const t = setTimeout(() => { setSearch(searchInput); setPage(1); setAllProducts([]) }, 400)
     return () => clearTimeout(t)
   }, [searchInput])
