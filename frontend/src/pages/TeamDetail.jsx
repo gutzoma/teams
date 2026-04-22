@@ -655,6 +655,110 @@ function TeamPopup({ popup, onClose }) {
   )
 }
 
+/* ─── live stream ────────────────────────────────────────── */
+
+function toEmbedUrl(url) {
+  if (!url) return null
+  // youtube.com/watch?v=ID  or  youtu.be/ID
+  const yt1 = url.match(/youtube\.com\/watch\?.*v=([^&]+)/)
+  if (yt1) return `https://www.youtube.com/embed/${yt1[1]}?autoplay=1`
+  const yt2 = url.match(/youtu\.be\/([^?]+)/)
+  if (yt2) return `https://www.youtube.com/embed/${yt2[1]}?autoplay=1`
+  // YouTube live or already an embed
+  if (url.includes('youtube.com/embed') || url.includes('youtube.com/live')) return url
+  // Facebook — convert to official embed plugin (public videos only)
+  if (url.includes('facebook.com')) {
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&width=800&show_text=false&autoplay=true`
+  }
+  // Twitch channel: twitch.tv/channelname
+  const tw = url.match(/twitch\.tv\/([^/?]+)/)
+  if (tw) return `https://player.twitch.tv/?channel=${tw[1]}&parent=${window.location.hostname}`
+  // Already an embed or unknown provider
+  return url
+}
+
+function LiveStream({ url, color }) {
+  const [loaded, setLoaded] = useState(false)
+  const embedUrl = toEmbedUrl(url)
+
+  const header = (
+    <div className="flex items-center gap-3 mb-4">
+      <motion.span
+        animate={{ opacity: [1, 0.15, 1] }}
+        transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+        className="w-3 h-3 rounded-full bg-red-500 flex-shrink-0"
+      />
+      <h2 className="font-display text-3xl text-white">EN VIVO</h2>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="ml-auto flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors"
+      >
+        Abrir en nueva pestaña <ExternalLink size={12} />
+      </a>
+    </div>
+  )
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+      className="mt-10"
+    >
+      {header}
+
+      {embedUrl ? (
+        <div
+          className="relative w-full rounded-2xl overflow-hidden border"
+          style={{ aspectRatio: '16/9', borderColor: `${color}40`, background: `${color}10` }}
+        >
+          {!loaded && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                className="w-10 h-10 border-2 border-t-transparent rounded-full"
+                style={{ borderColor: `${color}60`, borderTopColor: 'transparent' }}
+              />
+            </div>
+          )}
+          <iframe
+            src={embedUrl}
+            title="EN VIVO"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            onLoad={() => setLoaded(true)}
+            className="absolute inset-0 w-full h-full"
+            style={{ border: 'none' }}
+          />
+        </div>
+      ) : (
+        /* Fallback card for providers that block embedding */
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-col items-center justify-center gap-4 w-full rounded-2xl border py-16 transition-colors hover:bg-white/5"
+          style={{ borderColor: `${color}40`, background: `${color}08` }}
+        >
+          <motion.span
+            animate={{ opacity: [1, 0.15, 1] }}
+            transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-4 h-4 rounded-full bg-red-500"
+          />
+          <p className="text-white font-semibold">Ver transmisión en vivo</p>
+          <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium text-white border border-white/20 hover:border-white/40 transition-colors">
+            Abrir en nueva pestaña <ExternalLink size={14} />
+          </span>
+        </a>
+      )}
+    </motion.div>
+  )
+}
+
 /* ─── main page ──────────────────────────────────────────── */
 
 export default function TeamDetail() {
@@ -825,7 +929,9 @@ export default function TeamDetail() {
 
           {/* ── Right column ── */}
           <div className="lg:col-span-2">
-
+            {/* Live stream */}
+            {team.live_url && <LiveStream url={team.live_url} color={color} />}
+            <br />
             {/* Game of the week */}
             {weekGame && (
               <WeekGameBanner enc={weekGame} teamId={team.id} teamColor={color} />
