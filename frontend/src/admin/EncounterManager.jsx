@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Pencil, Trash2, X, Upload, FileText, CheckCircle, Clock, AlertTriangle, Link2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Upload, FileText, CheckCircle, Clock, AlertTriangle, Link2, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   getEncounters, createEncounter, updateEncounter, deleteEncounter,
@@ -21,13 +21,14 @@ function EncounterForm({ item, teams, onClose }) {
   const qc = useQueryClient()
   const isEdit = !!item
 
-  const { register, handleSubmit, watch } = useForm({
+  const { register, handleSubmit, watch, setValue } = useForm({
     defaultValues: {
       home_team_id:   item?.home_team_id   ?? '',
       away_team_id:   item?.away_team_id   ?? '',
       home_team_name: item?.home_team_name  ?? '',
       away_team_name: item?.away_team_name  ?? '',
       division:       item?.division        ?? '',
+      season:         item?.season          ?? new Date().getFullYear().toString(),
       field:          item?.field           ?? '',
       field_map_url:  item?.field_map_url   ?? '',
       game_date:      item?.game_date ? item.game_date.slice(0, 16) : '',
@@ -90,12 +91,22 @@ function EncounterForm({ item, teams, onClose }) {
                 <option value="">Seleccionar...</option>
                 {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
-              <input type="text" className="form-input text-sm" placeholder="O escribir nombre..." {...register('away_team_name')} />
+              <div className="flex gap-2">
+                <input type="text" className="form-input text-sm flex-1" placeholder="O escribir nombre..." {...register('away_team_name')} />
+                <button
+                  type="button"
+                  onClick={() => { setValue('away_team_id', ''); setValue('away_team_name', 'Descansa') }}
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/5 border border-white/10 text-white/40 hover:text-white/70 hover:border-white/20 transition-all whitespace-nowrap"
+                  title="Marcar como semana de descanso"
+                >
+                  💤 Descansa
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Date + Division */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Date + Division + Season */}
+          <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="form-label">Fecha y Hora *</label>
               <input type="datetime-local" className="form-input" {...register('game_date', { required: true })} />
@@ -103,6 +114,11 @@ function EncounterForm({ item, teams, onClose }) {
             <div>
               <label className="form-label">División</label>
               <input type="text" className="form-input" placeholder="AL East..." {...register('division')} />
+            </div>
+            <div>
+              <label className="form-label">Temporada</label>
+              <input type="text" className="form-input" placeholder="2025" {...register('season')} />
+              <p className="text-white/25 text-xs mt-1">Ej: 2025, 2025-26, Inv 2025</p>
             </div>
           </div>
 
@@ -206,10 +222,12 @@ function CsvImport({ onClose }) {
 
         {/* Format guide */}
         <div className="bg-white/5 rounded-xl p-4 mb-5 text-xs font-mono text-white/50 overflow-x-auto">
-          <p className="text-white/30 mb-1 font-sans font-medium">Columnas (field_map_url opcional):</p>
-          <p>division, home_team, away_team, field, game_date, field_map_url</p>
+          <p className="text-white/30 mb-1 font-sans font-medium">Columnas (season y field_map_url opcionales):</p>
+          <p>division, season, home_team, away_team, field, game_date, field_map_url</p>
           <p className="mt-1 text-white/30">Ejemplo:</p>
-          <p>AL East, New York Yankees, Boston Red Sox, Yankee Stadium, 2025-04-20 19:05, https://maps.google.com/...</p>
+          <p>AL East, 2025, New York Yankees, Boston Red Sox, Yankee Stadium, 2025-04-20 19:05, https://maps.google.com/...</p>
+          <p className="mt-2 text-white/30">Para semana de descanso — poner <span className="text-amber-400/70">Descansa</span> en away_team:</p>
+          <p>AL East, 2025, New York Yankees, Descansa, , 2025-04-20</p>
         </div>
 
         {!result ? (
@@ -255,16 +273,26 @@ function CsvImport({ onClose }) {
 
 export default function EncounterManager() {
   const qc = useQueryClient()
-  const [form,      setForm]      = useState(null)
-  const [showCsv,   setShowCsv]   = useState(false)
-  const [weekFilter, setWeekFilter] = useState('current')
+  const [form,         setForm]         = useState(null)
+  const [showCsv,      setShowCsv]      = useState(false)
+  const [weekFilter,   setWeekFilter]   = useState('current')
+  const [seasonFilter, setSeasonFilter] = useState('')
+  const [searchFilter, setSearchFilter] = useState('')
+  const [dateFilter,   setDateFilter]   = useState('')
 
   const { data: teamsData } = useQuery({ queryKey: ['teams-home'], queryFn: getTeams })
   const teams = teamsData?.data ?? []
 
+  const hasSearch = searchFilter.trim() !== '' || dateFilter !== ''
+
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-encounters', weekFilter],
-    queryFn: () => getEncounters({ week: weekFilter }),
+    queryKey: ['admin-encounters', weekFilter, seasonFilter, searchFilter, dateFilter],
+    queryFn: () => getEncounters({
+      week: hasSearch ? 'all' : weekFilter,
+      ...(seasonFilter  ? { season:    seasonFilter }  : {}),
+      ...(searchFilter  ? { search:    searchFilter }  : {}),
+      ...(dateFilter    ? { date_from: dateFilter, date_to: dateFilter } : {}),
+    }),
   })
 
   const grouped = data?.data?.grouped ?? {}
@@ -294,19 +322,67 @@ export default function EncounterManager() {
         </div>
       </div>
 
-      {/* Week filter */}
-      <div className="flex gap-2 mb-6">
-        {[['current','Esta semana'],['all','Todos']].map(([val, label]) => (
+      {/* Filters */}
+      <div className="glass-card p-4 mb-6 flex flex-wrap gap-3 items-end">
+        {/* Week toggle */}
+        <div className="flex gap-2">
+          {[['current','Esta semana'],['all','Todos']].map(([val, label]) => (
+            <button
+              key={val}
+              onClick={() => { setWeekFilter(val); setSearchFilter(''); setDateFilter('') }}
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                weekFilter === val && !hasSearch ? 'bg-brand-600 text-white' : 'bg-white/5 text-white/40 hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Search by name */}
+        <div className="flex-1 min-w-[160px] relative">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+          <input
+            type="text"
+            value={searchFilter}
+            onChange={e => setSearchFilter(e.target.value)}
+            placeholder="Buscar equipo..."
+            className="form-input py-1.5 pl-8 w-full text-sm"
+          />
+        </div>
+
+        {/* Search by date */}
+        <div className="min-w-[150px]">
+          <input
+            type="date"
+            value={dateFilter}
+            onChange={e => setDateFilter(e.target.value)}
+            className="form-input py-1.5 w-full text-sm"
+            title="Filtrar por fecha"
+          />
+        </div>
+
+        {/* Season */}
+        <div className="flex items-center gap-2">
+          <label className="text-white/30 text-sm whitespace-nowrap">Temp.:</label>
+          <input
+            type="text"
+            value={seasonFilter}
+            onChange={e => setSeasonFilter(e.target.value)}
+            placeholder="Todas"
+            className="form-input py-1.5 w-24 text-sm"
+          />
+        </div>
+
+        {/* Clear */}
+        {(hasSearch || seasonFilter) && (
           <button
-            key={val}
-            onClick={() => setWeekFilter(val)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-              weekFilter === val ? 'bg-brand-600 text-white' : 'bg-white/5 text-white/40 hover:text-white'
-            }`}
+            onClick={() => { setSearchFilter(''); setDateFilter(''); setSeasonFilter('') }}
+            className="btn-outline py-1.5 text-sm"
           >
-            {label}
+            <X size={14} /> Limpiar
           </button>
-        ))}
+        )}
       </div>
 
       {isLoading ? (
@@ -318,7 +394,13 @@ export default function EncounterManager() {
         </div>
       ) : (
         <div className="space-y-8">
-          {Object.entries(grouped).map(([division, encounters]) => (
+          {Object.entries(grouped)
+            .sort(([a], [b]) => {
+              if (a === 'ESP') return -1
+              if (b === 'ESP') return 1
+              return a.localeCompare(b)
+            })
+            .map(([division, encounters]) => (
             <div key={division}>
               <h2 className="text-sm font-semibold text-brand-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <div className="h-px flex-1 bg-brand-400/20" />
@@ -330,6 +412,7 @@ export default function EncounterManager() {
                   <thead>
                     <tr>
                       <th>Fecha</th>
+                      <th>Temp.</th>
                       <th>Local</th>
                       <th className="text-center">Marcador</th>
                       <th>Visitante</th>
@@ -341,9 +424,12 @@ export default function EncounterManager() {
                   <tbody>
                     {encounters.map(enc => {
                       const Icon = STATUS_ICONS[enc.status]
+                      const desc = ['descansa'].includes((enc.away_display ?? '').toLowerCase().trim()) ||
+                                   ['descansa'].includes((enc.field ?? '').toLowerCase().trim())
                       return (
-                        <tr key={enc.id}>
+                        <tr key={enc.id} className={desc ? 'opacity-50' : ''}>
                           <td className="text-white/50 text-xs whitespace-nowrap">{formatDate(enc.game_date)}</td>
+                          <td className="text-white/30 text-xs">{enc.season ?? '–'}</td>
                           <td>
                             <div className="flex items-center gap-2">
                               {enc.home_logo && <img src={enc.home_logo} className="w-6 h-6 object-contain" alt="" />}
@@ -357,12 +443,19 @@ export default function EncounterManager() {
                             }
                           </td>
                           <td>
-                            <div className="flex items-center gap-2">
-                              {enc.away_logo && <img src={enc.away_logo} className="w-6 h-6 object-contain" alt="" />}
-                              <span className="text-white font-medium">{enc.away_display}</span>
-                            </div>
+                            {desc
+                              ? <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-white/5 text-white/30 border border-white/10">DESCANSA</span>
+                              : (
+                                <div className="flex items-center gap-2">
+                                  {enc.away_logo && <img src={enc.away_logo} className="w-6 h-6 object-contain" alt="" />}
+                                  <span className="text-white font-medium">{enc.away_display}</span>
+                                </div>
+                              )
+                            }
                           </td>
-                          <td className="text-white/40 text-sm">{enc.field ?? '–'}</td>
+                          <td className="text-white/40 text-sm">
+                            {desc ? '–' : (enc.field ?? '–')}
+                          </td>
                           <td>
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[enc.status]}`}>
                               <Icon size={11} />

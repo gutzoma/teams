@@ -21,8 +21,8 @@ export default {
         diamond: '#e8dcc8',
       },
       fontFamily: {
-        display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
-        body:    ['"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Barlow Condensed"', 'Impact', 'sans-serif'],
+        body:    ['"Barlow"', 'system-ui', 'sans-serif'],
       },
       animation: {
         'spin-slow':    'spin 20s linear infinite',

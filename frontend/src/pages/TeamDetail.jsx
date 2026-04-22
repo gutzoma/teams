@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation } from 'lucide-react'
+import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation, Calendar, Clock, CheckCircle, AlertTriangle } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { getTeam } from '../api/api'
+import { getTeam, getEncounters } from '../api/api'
+
+/* ─── helpers ─────────────────────────────────────────────── */
 
 function StarDisplay({ value, size = 14 }) {
   return (
@@ -16,6 +18,31 @@ function StarDisplay({ value, size = 14 }) {
     </div>
   )
 }
+
+function useAnimatedNumber(target, duration = 1200) {
+  const [count, setCount] = useState(0)
+  const started = useRef(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !started.current) {
+        started.current = true
+        let start = 0
+        const step = target / (duration / 16)
+        const timer = setInterval(() => {
+          start += step
+          if (start >= target) { setCount(target); clearInterval(timer) }
+          else setCount(Math.floor(start))
+        }, 16)
+      }
+    }, { threshold: 0.3 })
+    if (ref.current) observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [target, duration])
+  return [count, ref]
+}
+
+/* ─── baseball card modal ────────────────────────────────── */
 
 function BaseballCardModal({ player, teamColor, onClose }) {
   return (
@@ -35,10 +62,7 @@ function BaseballCardModal({ player, teamColor, onClose }) {
         onClick={e => e.stopPropagation()}
         className="relative w-64 select-none"
       >
-        <button
-          onClick={onClose}
-          className="absolute -top-3 -right-3 z-10 w-7 h-7 rounded-full bg-white/10 backdrop-blur flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-        >
+        <button onClick={onClose} className="absolute -top-3 -right-3 z-10 w-7 h-7 rounded-full bg-white/10 backdrop-blur flex items-center justify-center text-white hover:bg-white/20 transition-colors">
           <X size={14} />
         </button>
 
@@ -46,139 +70,329 @@ function BaseballCardModal({ player, teamColor, onClose }) {
           whileHover={{ rotateY: 8, rotateX: -4, scale: 1.03 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
           className="rounded-2xl overflow-hidden shadow-2xl"
-          style={{
-            background: `linear-gradient(135deg, ${teamColor}cc 0%, #0a0f1e 60%)`,
-            border: `2px solid ${teamColor}60`,
-          }}
+          style={{ background: `linear-gradient(135deg, ${teamColor}cc 0%, #0a0f1e 60%)`, border: `2px solid ${teamColor}60` }}
         >
-          {/* Holographic top strip */}
           <div className="h-1.5 w-full" style={{ background: 'linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff)' }} />
-
-          {/* Card image — uses photo_card if available, falls back to photo */}
           <div className="relative h-52 overflow-hidden">
             {player.photo_card ? (
               <img src={player.photo_card} alt={player.name} className="w-full h-full object-cover object-top" />
             ) : player.photo ? (
               <img src={player.photo} alt={player.name} className="w-full h-full object-cover object-top" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-6xl" style={{ background: `${teamColor}20` }}>
-                ⚾
-              </div>
+              <div className="w-full h-full flex items-center justify-center text-6xl" style={{ background: `${teamColor}20` }}>⚾</div>
             )}
-            {/* Number badge */}
-            <div
-              className="absolute top-3 left-3 w-10 h-10 rounded-xl flex items-center justify-center font-display text-xl text-white"
-              style={{ background: `${teamColor}cc`, backdropFilter: 'blur(4px)' }}
-            >
+            <div className="absolute top-3 left-3 w-10 h-10 rounded-xl flex items-center justify-center font-display text-xl text-white" style={{ background: `${teamColor}cc`, backdropFilter: 'blur(4px)' }}>
               {player.number ?? '#'}
             </div>
-            {/* Gloss overlay */}
             <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none" />
           </div>
-
-          {/* Card info */}
           <div className="p-4">
             <p className="font-display text-xl text-white leading-tight">{player.name.toUpperCase()}</p>
-            <p className="text-sm font-medium mb-2" style={{ color: teamColor }}>
-              {player.position}
-            </p>
-
-            {player.ranking > 0 && (
-              <div className="mb-3">
-                <StarDisplay value={player.ranking} size={16} />
-              </div>
+            {player.nickname && (
+              <p className="text-xs italic font-medium mb-0.5" style={{ color: `${teamColor}cc` }}>
+                "{player.nickname}"
+              </p>
             )}
-
+            <p className="text-sm font-medium mb-2" style={{ color: teamColor }}>{player.position}</p>
+            {player.ranking > 0 && <div className="mb-3"><StarDisplay value={player.ranking} size={16} /></div>}
             <div className="grid grid-cols-2 gap-2 text-xs">
-              {player.nationality && (
-                <div className="bg-white/5 rounded-lg p-2">
-                  <p className="text-white/40 mb-0.5">Nac.</p>
-                  <p className="text-white font-medium truncate">{player.nationality}</p>
-                </div>
-              )}
-              {player.bat_side && (
-                <div className="bg-white/5 rounded-lg p-2">
-                  <p className="text-white/40 mb-0.5">Bat / Tiro</p>
-                  <p className="text-white font-medium">{player.bat_side} / {player.throw_side}</p>
-                </div>
-              )}
-              {player.height && (
-                <div className="bg-white/5 rounded-lg p-2">
-                  <p className="text-white/40 mb-0.5">Altura</p>
-                  <p className="text-white font-medium">{player.height}</p>
-                </div>
-              )}
-              {player.weight && (
-                <div className="bg-white/5 rounded-lg p-2">
-                  <p className="text-white/40 mb-0.5">Peso</p>
-                  <p className="text-white font-medium">{player.weight}</p>
-                </div>
-              )}
+              {player.nationality && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Nac.</p><p className="text-white font-medium truncate">{player.nationality}</p></div>}
+              {player.bat_side    && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Bat / Tiro</p><p className="text-white font-medium">{player.bat_side} / {player.throw_side}</p></div>}
+              {player.height      && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Altura</p><p className="text-white font-medium">{player.height}</p></div>}
+              {player.weight      && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Peso</p><p className="text-white font-medium">{player.weight}</p></div>}
             </div>
-
-            {player.stats && Object.keys(player.stats).length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {Object.entries(player.stats).slice(0, 4).map(([k, v]) => (
-                  <span key={k} className="px-2 py-0.5 rounded text-xs" style={{ background: `${teamColor}30`, color: 'rgba(255,255,255,0.7)' }}>
-                    {k}: <strong className="text-white">{v}</strong>
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
-
-          {/* Bottom holographic strip */}
           <div className="h-1 w-full opacity-60" style={{ background: 'linear-gradient(90deg, #4d96ff, #c77dff, #ff6b6b)' }} />
         </motion.div>
-
         <p className="text-center text-white/30 text-xs mt-3">Haz clic fuera para cerrar</p>
       </motion.div>
     </motion.div>
   )
 }
 
+/* ─── player roster card ─────────────────────────────────── */
+
 function PlayerCard({ player, teamColor, index, onClick }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.05 }}
-      whileHover={{ y: -3 }}
-      onClick={onClick}
-      className="glass-card p-4 flex items-start gap-4 cursor-pointer"
+      initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }} transition={{ delay: index * 0.05 }}
+      whileHover={{ y: -3 }} onClick={onClick}
+      className="glass-card p-4 sm:p-4 flex items-start gap-4 cursor-pointer"
     >
-      {/* Profile photo (always shown here) */}
-      <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0">
-        {player.photo ? (
-          <img src={player.photo} alt={player.name} className="w-full h-full object-cover object-top" />
-        ) : (
-          <div className="w-full h-full bg-white/5 flex items-center justify-center font-display text-xl text-white/40">
-            {player.number ?? '#'}
-          </div>
-        )}
+      {/* Photo — larger on mobile */}
+      <div className="w-20 h-20 sm:w-14 sm:h-14 rounded-xl overflow-hidden flex-shrink-0">
+        {player.photo
+          ? <img src={player.photo} alt={player.name} className="w-full h-full object-cover object-top" />
+          : <div className="w-full h-full bg-white/5 flex items-center justify-center font-display text-2xl sm:text-xl text-white/40">{player.number ?? '#'}</div>
+        }
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-white truncate">{player.name}</p>
-        <p className="text-sm mb-1" style={{ color: `${teamColor}cc` }}>{player.position}</p>
-
-        {player.ranking > 0 && <StarDisplay value={player.ranking} />}
-
-        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-white/30">
+        <p className="font-semibold text-white text-sm sm:text-base truncate leading-tight">{player.name}</p>
+        {player.nickname && (
+          <p className="text-xs font-medium italic truncate mb-0.5" style={{ color: `${teamColor}bb` }}>
+            "{player.nickname}"
+          </p>
+        )}
+        <p className="text-xs mb-1 sm:text-sm" style={{ color: `${teamColor}cc` }}>{player.position}</p>
+        {player.ranking > 0 && <StarDisplay value={player.ranking} size={12} />}
+        <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] sm:text-xs text-white/30">
           {player.nationality && <span>🌍 {player.nationality}</span>}
           {player.height && <span>{player.height}</span>}
           <span>#{player.number ?? '–'}</span>
         </div>
       </div>
 
-      {/* Card hint */}
       <div className="flex-shrink-0 text-white/20 text-xs self-center">
         {player.photo_card ? '🃏' : '→'}
       </div>
     </motion.div>
   )
 }
+
+/* ─── game of the week banner ────────────────────────────── */
+
+const STATUS_ICONS = { scheduled: Clock, completed: CheckCircle, postponed: AlertTriangle }
+const STATUS_LABELS = { scheduled: 'Programado', completed: 'Finalizado', postponed: 'Pospuesto' }
+const STATUS_COLORS = { scheduled: 'text-brand-400', completed: 'text-green-400', postponed: 'text-amber-400' }
+
+function WeekGameBanner({ enc, teamId, teamColor }) {
+  const isHome   = enc.home_team_id == teamId
+  const rival    = isHome ? enc.away_display : enc.home_display
+  const rivalLogo = isHome ? enc.away_logo : enc.home_logo
+  const myScore  = isHome ? enc.home_score : enc.away_score
+  const rivScore = isHome ? enc.away_score : enc.home_score
+  const hasScore = myScore !== null && rivScore !== null
+  const won      = hasScore && myScore > rivScore
+  const lost     = hasScore && myScore < rivScore
+  const date     = new Date(enc.game_date)
+  const Icon     = STATUS_ICONS[enc.status]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -16 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-2xl border mb-8"
+      style={{ borderColor: `${teamColor}40`, background: `linear-gradient(135deg, ${teamColor}18 0%, rgba(5,10,20,0.95) 70%)` }}
+    >
+      {/* animated background glow */}
+      <motion.div
+        animate={{ scale: [1, 1.1, 1], opacity: [0.15, 0.25, 0.15] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute top-0 right-0 w-72 h-72 rounded-full blur-3xl pointer-events-none"
+        style={{ background: teamColor }}
+      />
+
+      <div className="relative p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-widest text-white/40">Juego de la Semana</span>
+            {enc.season && (
+              <span className="text-xs px-2 py-0.5 rounded-full border border-white/10 text-white/30">
+                Temp. {enc.season}
+              </span>
+            )}
+          </div>
+          <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${STATUS_COLORS[enc.status]}`}>
+            <Icon size={13} /> {STATUS_LABELS[enc.status]}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-6 justify-between">
+          {/* Local indicator */}
+          <div className="text-center">
+            <p className="text-white/30 text-xs mb-2">{isHome ? 'LOCAL' : 'VISITANTE'}</p>
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-2" style={{ background: `${teamColor}30`, border: `2px solid ${teamColor}60` }}>
+              <span className="text-2xl font-display" style={{ color: teamColor }}>
+                ⚾</span>
+            </div>
+            <p className="text-white font-bold text-sm">TU EQUIPO</p>
+            {hasScore && (
+              <p className={`font-display text-4xl mt-1 ${won ? 'text-white' : 'text-white/40'}`}>{myScore}</p>
+            )}
+          </div>
+
+          {/* VS / Score center */}
+          <div className="flex-1 text-center">
+            {!hasScore ? (
+              <>
+                <p className="font-display text-4xl text-white/20">vs</p>
+                <p className="text-white/40 text-sm mt-1">
+                  {date.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}
+                </p>
+                <p className="text-white/30 text-xs">{date.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</p>
+              </>
+            ) : (
+              <div>
+                <p className={`text-xs font-bold uppercase tracking-widest mb-1 ${won ? 'text-green-400' : lost ? 'text-red-400' : 'text-white/40'}`}>
+                  {won ? '🏆 Victoria' : lost ? '💔 Derrota' : '🤝 Empate'}
+                </p>
+                <p className="text-white/30 text-xs">{date.toLocaleDateString('es', { day: 'numeric', month: 'short' })}</p>
+              </div>
+            )}
+            {enc.field && (
+              <div className="mt-2 flex items-center justify-center gap-1">
+                {enc.field_map_url ? (
+                  <a href={enc.field_map_url} target="_blank" rel="noopener noreferrer"
+                     className="flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 transition-colors">
+                    <Navigation size={11} /> {enc.field}
+                  </a>
+                ) : (
+                  <span className="text-xs text-white/30">📍 {enc.field}</span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Rival */}
+          <div className="text-center">
+            <p className="text-white/30 text-xs mb-2">{isHome ? 'VISITANTE' : 'LOCAL'}</p>
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-2 bg-white/5 border border-white/10">
+              {rivalLogo
+                ? <img src={rivalLogo} className="w-10 h-10 object-contain" alt={rival} />
+                : <span className="text-2xl">⚾</span>
+              }
+            </div>
+            <p className="text-white font-bold text-sm max-w-[100px] truncate">{rival}</p>
+            {hasScore && (
+              <p className={`font-display text-4xl mt-1 ${lost ? 'text-white' : 'text-white/40'}`}>{rivScore}</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+/* ─── season stats ───────────────────────────────────────── */
+
+function SeasonStats({ encounters, teamId, teamColor, season }) {
+  const completed = encounters.filter(e => e.status === 'completed')
+  const wins   = completed.filter(e => {
+    const isHome = e.home_team_id == teamId
+    return isHome ? e.home_score > e.away_score : e.away_score > e.home_score
+  }).length
+  const losses = completed.filter(e => {
+    const isHome = e.home_team_id == teamId
+    return isHome ? e.home_score < e.away_score : e.away_score < e.home_score
+  }).length
+  const ties    = completed.length - wins - losses
+  const winPct  = completed.length > 0 ? Math.round((wins / completed.length) * 1000) / 10 : 0
+
+  const [wCount, wRef]   = useAnimatedNumber(wins)
+  const [lCount, lRef]   = useAnimatedNumber(losses)
+  const [pctCount, pctRef] = useAnimatedNumber(Math.round(winPct))
+
+  return (
+    <div className="glass-card p-6 mb-6">
+      <div className="flex items-center justify-between mb-5">
+        <h3 className="font-semibold text-white flex items-center gap-2">
+          <Trophy size={16} className="text-amber-400" />
+          Temporada {season}
+        </h3>
+        <span className="text-white/30 text-sm">{completed.length} juegos jugados</span>
+      </div>
+
+      {/* Animated counters */}
+      <div className="grid grid-cols-3 gap-4 mb-5">
+        <div ref={wRef} className="text-center">
+          <p className="font-display text-5xl text-green-400">{wCount}</p>
+          <p className="text-white/40 text-xs uppercase tracking-wider mt-1">Victorias</p>
+        </div>
+        <div ref={pctRef} className="text-center">
+          <p className="font-display text-5xl" style={{ color: teamColor }}>{pctCount}%</p>
+          <p className="text-white/40 text-xs uppercase tracking-wider mt-1">% Victorias</p>
+        </div>
+        <div ref={lRef} className="text-center">
+          <p className="font-display text-5xl text-red-400">{lCount}</p>
+          <p className="text-white/40 text-xs uppercase tracking-wider mt-1">Derrotas</p>
+        </div>
+      </div>
+
+      {/* Win / loss bar */}
+      {completed.length > 0 && (
+        <div className="h-2.5 rounded-full bg-white/5 overflow-hidden flex">
+          <motion.div
+            initial={{ width: 0 }}
+            whileInView={{ width: `${winPct}%` }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.2, ease: 'easeOut', delay: 0.3 }}
+            className="h-full rounded-full"
+            style={{ background: `linear-gradient(90deg, ${teamColor}, #22c55e)` }}
+          />
+        </div>
+      )}
+      {ties > 0 && <p className="text-white/30 text-xs text-right mt-1">{ties} empate{ties !== 1 ? 's' : ''}</p>}
+    </div>
+  )
+}
+
+/* ─── season games list ──────────────────────────────────── */
+
+function SeasonGameRow({ enc, teamId, index }) {
+  const isHome   = enc.home_team_id == teamId
+  const rival    = isHome ? enc.away_display : enc.home_display
+  const rivalLogo = isHome ? enc.away_logo   : enc.home_logo
+  const myScore  = isHome ? enc.home_score   : enc.away_score
+  const rivScore = isHome ? enc.away_score   : enc.home_score
+  const hasScore = myScore !== null && rivScore !== null
+  const won      = hasScore && myScore > rivScore
+  const lost     = hasScore && myScore < rivScore
+  const date     = new Date(enc.game_date)
+  const Icon     = STATUS_ICONS[enc.status]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -12 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.04 }}
+      className="flex items-center gap-4 py-3 px-4 rounded-xl hover:bg-white/5 transition-colors"
+    >
+      {/* result indicator */}
+      <div className={`w-1.5 h-8 rounded-full flex-shrink-0 ${won ? 'bg-green-400' : lost ? 'bg-red-400' : enc.status === 'postponed' ? 'bg-amber-400' : 'bg-white/20'}`} />
+
+      {/* date */}
+      <div className="text-center w-12 flex-shrink-0">
+        <p className="text-white/30 text-xs">{date.toLocaleDateString('es', { month: 'short' })}</p>
+        <p className="text-white font-display text-lg leading-none">{date.getDate()}</p>
+      </div>
+
+      {/* rival */}
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        {rivalLogo
+          ? <img src={rivalLogo} className="w-7 h-7 object-contain flex-shrink-0" alt="" />
+          : <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-sm flex-shrink-0">⚾</div>
+        }
+        <div className="min-w-0">
+          <p className="text-white text-sm font-medium truncate">{rival}</p>
+          <p className="text-white/30 text-xs">{isHome ? 'Local' : 'Visitante'}{enc.field ? ` · ${enc.field}` : ''}</p>
+        </div>
+      </div>
+
+      {/* score / status */}
+      <div className="text-right flex-shrink-0">
+        {hasScore ? (
+          <>
+            <p className={`font-display text-xl ${won ? 'text-green-400' : lost ? 'text-red-400' : 'text-white/50'}`}>
+              {myScore}–{rivScore}
+            </p>
+            <p className={`text-xs ${won ? 'text-green-400/70' : lost ? 'text-red-400/70' : 'text-white/30'}`}>
+              {won ? 'W' : lost ? 'L' : 'E'}
+            </p>
+          </>
+        ) : (
+          <span className={`inline-flex items-center gap-1 text-xs ${STATUS_COLORS[enc.status]}`}>
+            <Icon size={11} /> {STATUS_LABELS[enc.status]}
+          </span>
+        )}
+      </div>
+    </motion.div>
+  )
+}
+
+/* ─── main page ──────────────────────────────────────────── */
 
 export default function TeamDetail() {
   const { id } = useParams()
@@ -188,26 +402,38 @@ export default function TeamDetail() {
     queryKey: ['team-detail', id],
     queryFn:  () => getTeam(id),
   })
-
   const team = data?.data
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#050a14] flex items-center justify-center">
-        <div className="spinner" />
-      </div>
-    )
-  }
+  // Encounters: game of the week for this team
+  const { data: weekData } = useQuery({
+    queryKey: ['team-week-game', id],
+    queryFn:  () => getEncounters({ week: 'current', team_id: id }),
+    enabled:  !!id,
+  })
 
-  if (!team) {
-    return (
-      <div className="min-h-screen bg-[#050a14] flex flex-col items-center justify-center gap-4">
-        <p className="text-6xl">⚾</p>
-        <p className="text-white/50">Equipo no encontrado</p>
-        <Link to="/equipos" className="btn-primary">Ver Equipos</Link>
-      </div>
-    )
-  }
+  // Encounters: all season games (detect current season from data or use current year)
+  const currentSeason = new Date().getFullYear().toString()
+  const { data: seasonData } = useQuery({
+    queryKey: ['team-season', id, currentSeason],
+    queryFn:  () => getEncounters({ week: 'all', team_id: id, season: currentSeason }),
+    enabled:  !!id,
+  })
+
+  const weekEncounters   = Object.values(weekData?.data?.grouped   ?? {}).flat()
+  const seasonEncounters = Object.values(seasonData?.data?.grouped ?? {}).flat()
+  const weekGame = weekEncounters[0] ?? null
+
+  if (isLoading) return (
+    <div className="min-h-screen bg-[#050a14] flex items-center justify-center"><div className="spinner" /></div>
+  )
+
+  if (!team) return (
+    <div className="min-h-screen bg-[#050a14] flex flex-col items-center justify-center gap-4">
+      <p className="text-6xl">⚾</p>
+      <p className="text-white/50">Equipo no encontrado</p>
+      <Link to="/equipos" className="btn-primary">Ver Equipos</Link>
+    </div>
+  )
 
   const venue   = team.venues?.[0]
   const players = team.players ?? []
@@ -217,15 +443,9 @@ export default function TeamDetail() {
     <div className="min-h-screen bg-[#050a14]">
       <Navbar />
 
-      {/* Team hero */}
-      <div
-        className="relative pt-28 pb-20 overflow-hidden"
-        style={{ background: `linear-gradient(135deg, ${color}20 0%, #050a14 60%)` }}
-      >
-        <div
-          className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full opacity-10 blur-3xl"
-          style={{ background: color }}
-        />
+      {/* ── Hero ── */}
+      <div className="relative pt-28 pb-20 overflow-hidden" style={{ background: `linear-gradient(135deg, ${color}20 0%, #050a14 60%)` }}>
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full opacity-10 blur-3xl" style={{ background: color }} />
         <div className="absolute inset-0 field-lines" />
 
         <div className="max-w-7xl mx-auto px-6 relative">
@@ -234,29 +454,21 @@ export default function TeamDetail() {
           </Link>
 
           <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
-            <div
-              className="w-24 h-24 md:w-32 md:h-32 rounded-3xl flex items-center justify-center flex-shrink-0 text-5xl"
-              style={{ background: `${color}20`, border: `2px solid ${color}40` }}
-            >
+            <div className="w-24 h-24 md:w-32 md:h-32 rounded-3xl flex items-center justify-center flex-shrink-0 text-5xl"
+                 style={{ background: `${color}20`, border: `2px solid ${color}40` }}>
               {team.logo
                 ? <img src={team.logo} alt={team.name} className="w-20 h-20 object-contain" />
-                : team.name.charAt(0)
-              }
+                : team.name.charAt(0)}
             </div>
-
             <div>
               <div className="w-12 h-1 rounded-full mb-3" style={{ background: `linear-gradient(90deg, ${color}, ${team.secondary_color})` }} />
-              <h1 className="font-display text-5xl md:text-7xl text-white leading-none mb-3">
-                {team.name.toUpperCase()}
-              </h1>
+              <h1 className="font-display text-5xl md:text-7xl text-white leading-none mb-3">{team.name.toUpperCase()}</h1>
               <div className="flex flex-wrap items-center gap-4 text-white/50 text-sm">
                 <span className="flex items-center gap-1"><MapPin size={14} />{team.city}, {team.country}</span>
-                {team.league  && <span>{team.league} · {team.division}</span>}
+                {team.league && <span>{team.league} · {team.division}</span>}
                 {team.founded_year && <span>Est. {team.founded_year}</span>}
                 {team.championships > 0 && (
-                  <span className="flex items-center gap-1 text-amber-400">
-                    <Trophy size={14} /> {team.championships} títulos
-                  </span>
+                  <span className="flex items-center gap-1 text-amber-400"><Trophy size={14} /> {team.championships} títulos</span>
                 )}
               </div>
             </div>
@@ -264,15 +476,15 @@ export default function TeamDetail() {
         </div>
       </div>
 
+      {/* ── Content ── */}
       <div className="max-w-7xl mx-auto px-6 pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left: Info + Venue */}
+
+          {/* ── Left column ── */}
           <div className="lg:col-span-1 space-y-6">
             {team.description && (
               <div className="glass-card p-6">
-                <h2 className="font-semibold text-white mb-3 flex items-center gap-2">
-                  <Users size={16} /> Sobre el Equipo
-                </h2>
+                <h2 className="font-semibold text-white mb-3 flex items-center gap-2"><Users size={16} /> Sobre el Equipo</h2>
                 <p className="text-white/60 text-sm leading-relaxed">{team.description}</p>
               </div>
             )}
@@ -280,59 +492,62 @@ export default function TeamDetail() {
             {venue && (
               <div className="glass-card p-6">
                 <h2 className="font-semibold text-white mb-4">🏟 Estadio</h2>
-                {venue.image && (
-                  <img src={venue.image} alt={venue.name} className="w-full h-36 object-cover rounded-xl mb-4" />
-                )}
+                {venue.image && <img src={venue.image} alt={venue.name} className="w-full h-36 object-cover rounded-xl mb-4" />}
                 <h3 className="font-bold text-white text-lg mb-1">{venue.name}</h3>
-                <p className="text-white/50 text-sm flex items-center gap-1 mb-3">
-                  <MapPin size={13} />{venue.city}, {venue.country}
-                </p>
+                <p className="text-white/50 text-sm flex items-center gap-1 mb-3"><MapPin size={13} />{venue.city}, {venue.country}</p>
                 <div className="grid grid-cols-2 gap-3 text-sm mb-4">
-                  {venue.capacity && (
-                    <div className="bg-white/5 rounded-lg p-3">
-                      <p className="text-white/40 text-xs mb-1">Capacidad</p>
-                      <p className="text-white font-semibold">{Number(venue.capacity).toLocaleString()}</p>
-                    </div>
-                  )}
-                  {venue.surface && (
-                    <div className="bg-white/5 rounded-lg p-3">
-                      <p className="text-white/40 text-xs mb-1">Superficie</p>
-                      <p className="text-white font-semibold capitalize">{venue.surface}</p>
-                    </div>
-                  )}
-                  {venue.opened_year && (
-                    <div className="bg-white/5 rounded-lg p-3">
-                      <p className="text-white/40 text-xs mb-1">Inaugurado</p>
-                      <p className="text-white font-semibold">{venue.opened_year}</p>
-                    </div>
-                  )}
+                  {venue.capacity && <div className="bg-white/5 rounded-lg p-3"><p className="text-white/40 text-xs mb-1">Capacidad</p><p className="text-white font-semibold">{Number(venue.capacity).toLocaleString()}</p></div>}
+                  {venue.surface  && <div className="bg-white/5 rounded-lg p-3"><p className="text-white/40 text-xs mb-1">Superficie</p><p className="text-white font-semibold capitalize">{venue.surface}</p></div>}
+                  {venue.opened_year && <div className="bg-white/5 rounded-lg p-3"><p className="text-white/40 text-xs mb-1">Inaugurado</p><p className="text-white font-semibold">{venue.opened_year}</p></div>}
                 </div>
-                {venue.description && (
-                  <p className="text-white/40 text-sm mb-4 leading-relaxed">{venue.description}</p>
-                )}
+                {venue.description && <p className="text-white/40 text-sm mb-4 leading-relaxed">{venue.description}</p>}
                 {venue.map_url && (
-                  <a
-                    href={venue.map_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-sm font-medium text-brand-400 hover:text-brand-300 transition-colors"
-                  >
-                    <Navigation size={15} />
-                    Cómo llegar
+                  <a href={venue.map_url} target="_blank" rel="noopener noreferrer"
+                     className="flex items-center gap-2 text-sm font-medium text-brand-400 hover:text-brand-300 transition-colors">
+                    <Navigation size={15} /> Cómo llegar
                   </a>
                 )}
               </div>
             )}
           </div>
 
-          {/* Right: Players roster */}
+          {/* ── Right column ── */}
           <div className="lg:col-span-2">
-            <h2 className="font-display text-3xl text-white mb-1">
-              ROSTER ({players.length})
-            </h2>
-            <p className="text-white/30 text-sm mb-6">
-              Haz clic en un jugador para ver su tarjeta de béisbol
-            </p>
+
+            {/* Game of the week */}
+            {weekGame && (
+              <WeekGameBanner enc={weekGame} teamId={team.id} teamColor={color} />
+            )}
+
+            {/* Season stats */}
+            {seasonEncounters.length > 0 && (
+              <SeasonStats
+                encounters={seasonEncounters}
+                teamId={team.id}
+                teamColor={color}
+                season={currentSeason}
+              />
+            )}
+
+            {/* Season games list */}
+            {seasonEncounters.length > 0 && (
+              <div className="glass-card p-4 mb-8">
+                <h3 className="font-semibold text-white px-2 mb-3 flex items-center gap-2">
+                  <Calendar size={15} className="text-brand-400" />
+                  Juegos Temporada {currentSeason}
+                  <span className="text-white/30 text-sm font-normal">({seasonEncounters.length})</span>
+                </h3>
+                <div className="divide-y divide-white/5">
+                  {seasonEncounters.map((enc, i) => (
+                    <SeasonGameRow key={enc.id} enc={enc} teamId={team.id} index={i} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Roster */}
+            <h2 className="font-display text-3xl text-white mb-1">ROSTER ({players.length})</h2>
+            <p className="text-white/30 text-sm mb-6">Haz clic en un jugador para ver su tarjeta de béisbol</p>
 
             {players.length === 0 ? (
               <div className="glass-card p-12 text-center text-white/30">
@@ -342,13 +557,7 @@ export default function TeamDetail() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {players.map((p, i) => (
-                  <PlayerCard
-                    key={p.id}
-                    player={p}
-                    teamColor={color}
-                    index={i}
-                    onClick={() => setSelectedPlayer(p)}
-                  />
+                  <PlayerCard key={p.id} player={p} teamColor={color} index={i} onClick={() => setSelectedPlayer(p)} />
                 ))}
               </div>
             )}
@@ -358,11 +567,7 @@ export default function TeamDetail() {
 
       <AnimatePresence>
         {selectedPlayer && (
-          <BaseballCardModal
-            player={selectedPlayer}
-            teamColor={color}
-            onClose={() => setSelectedPlayer(null)}
-          />
+          <BaseballCardModal player={selectedPlayer} teamColor={color} onClose={() => setSelectedPlayer(null)} />
         )}
       </AnimatePresence>
 

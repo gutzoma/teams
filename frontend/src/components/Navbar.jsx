@@ -58,16 +58,6 @@ export default function Navbar() {
               </Link>
             </li>
           ))}
-          <li>
-            <Link
-              to="/admin"
-              className="ml-4 px-5 py-2 rounded-full text-sm font-semibold text-white
-                         bg-brand-600 hover:bg-brand-500 transition-all duration-300
-                         shadow-lg shadow-brand-600/30 hover:shadow-brand-500/40 hover:-translate-y-0.5"
-            >
-              Admin
-            </Link>
-          </li>
         </ul>
 
         {/* Mobile toggle */}

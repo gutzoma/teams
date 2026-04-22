@@ -36,6 +36,18 @@ class EncounterController {
             $params[] = $_GET['division'];
         }
 
+        if (!empty($_GET['season'])) {
+            $where[] = 'e.season = ?';
+            $params[] = $_GET['season'];
+        }
+
+        // Filter by team (home or away)
+        if (!empty($_GET['team_id'])) {
+            $where[] = '(e.home_team_id = ? OR e.away_team_id = ?)';
+            $params[] = (int)$_GET['team_id'];
+            $params[] = (int)$_GET['team_id'];
+        }
+
         if (!empty($_GET['status'])) {
             $where[] = 'e.status = ?';
             $params[] = $_GET['status'];
@@ -80,8 +92,8 @@ class EncounterController {
 
         $db   = Database::getConnection();
         $stmt = $db->prepare(
-            'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, field, field_map_url, game_date, home_score, away_score, status, notes)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, season, field, field_map_url, game_date, home_score, away_score, status, notes)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
         );
         $stmt->execute([
             $body['home_team_id'] ?? null,
@@ -89,6 +101,7 @@ class EncounterController {
             $body['home_team_name'] ?? null,
             $body['away_team_name'] ?? null,
             $body['division']      ?? null,
+            $body['season']        ?? null,
             $body['field']         ?? null,
             $body['field_map_url'] ?? null,
             $body['game_date'],
@@ -105,7 +118,7 @@ class EncounterController {
         $body = getBody();
         $db   = Database::getConnection();
 
-        $allowed = ['home_team_id','away_team_id','home_team_name','away_team_name','division','field','field_map_url','game_date','status','notes'];
+        $allowed = ['home_team_id','away_team_id','home_team_name','away_team_name','division','season','field','field_map_url','game_date','status','notes'];
         $fields  = [];
         $params  = [];
 
@@ -151,7 +164,7 @@ class EncounterController {
         $header = fgetcsv($handle);
         if (!$header) error('CSV vacío o sin encabezados', 422);
 
-        $header = array_map(fn($h) => strtolower(trim(str_replace([' ','-'], '_', $h))), $header);
+        $header = array_map(fn($h) => strtolower(str_replace([' ','-'], '_', trim($h))), $header);
 
         $db       = Database::getConnection();
         $inserted = 0;
@@ -181,14 +194,15 @@ class EncounterController {
 
             try {
                 $db->prepare(
-                    'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, field, field_map_url, game_date, status)
-                     VALUES (?,?,?,?,?,?,?,?,?)'
+                    'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, season, field, field_map_url, game_date, status)
+                     VALUES (?,?,?,?,?,?,?,?,?,?)'
                 )->execute([
                     $homeId,
                     $awayId,
                     $homeName ?: null,
                     $awayName ?: null,
                     trim($record['division'] ?? ''),
+                    trim($record['season'] ?? $record['temporada'] ?? '') ?: null,
                     trim($record['field'] ?? $record['campo'] ?? ''),
                     trim($record['field_map_url'] ?? $record['url_mapa'] ?? '') ?: null,
                     $gameDate,

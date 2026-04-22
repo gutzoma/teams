@@ -41,13 +41,14 @@ class PlayerController {
 
         $db   = Database::getConnection();
         $stmt = $db->prepare(
-            'INSERT INTO players (team_id, name, number, position, nationality, birth_date, birth_place, height, weight, bat_side, throw_side, bio, photo, photo_card, ranking, stats)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO players (team_id, name, nickname, number, position, nationality, birth_date, birth_place, height, weight, bat_side, throw_side, bio, photo, photo_card, ranking, stats)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
         );
         $stats = isset($body['stats']) ? json_encode($body['stats']) : null;
         $stmt->execute([
             $body['team_id'] ?? null,
             $body['name'],
+            $body['nickname'] ?? null,
             $body['number'] ?? null,
             $body['position'] ?? null,
             $body['nationality'] ?? null,
@@ -73,7 +74,7 @@ class PlayerController {
 
         $fields = [];
         $params = [];
-        $allowed = ['team_id', 'name', 'number', 'position', 'nationality', 'birth_date', 'birth_place', 'height', 'weight', 'bat_side', 'throw_side', 'bio', 'photo', 'photo_card', 'ranking', 'active'];
+        $allowed = ['team_id', 'name', 'nickname', 'number', 'position', 'nationality', 'birth_date', 'birth_place', 'height', 'weight', 'bat_side', 'throw_side', 'bio', 'photo', 'photo_card', 'ranking', 'active'];
         foreach ($allowed as $f) {
             if (array_key_exists($f, $body)) { $fields[] = "{$f} = ?"; $params[] = $body[$f]; }
         }

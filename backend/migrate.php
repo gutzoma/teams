@@ -16,6 +16,30 @@ function addColumnIfMissing(PDO $pdo, string $table, string $column, string $def
 addColumnIfMissing($pdo, 'teams',   'featured',   'TINYINT(1) DEFAULT 0');
 addColumnIfMissing($pdo, 'players', 'photo_card',  'VARCHAR(500) DEFAULT NULL');
 addColumnIfMissing($pdo, 'players', 'ranking',     'TINYINT UNSIGNED DEFAULT 0');
+addColumnIfMissing($pdo, 'players', 'nickname',    'VARCHAR(100) DEFAULT NULL');
+
+// Encounters table
+$pdo->exec("CREATE TABLE IF NOT EXISTS `encounters` (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    home_team_id   INT DEFAULT NULL,
+    away_team_id   INT DEFAULT NULL,
+    home_team_name VARCHAR(120) DEFAULT NULL,
+    away_team_name VARCHAR(120) DEFAULT NULL,
+    division       VARCHAR(80)  DEFAULT NULL,
+    season         VARCHAR(20)  DEFAULT NULL,
+    field          VARCHAR(150) DEFAULT NULL,
+    field_map_url  VARCHAR(500) DEFAULT NULL,
+    game_date      DATETIME     NOT NULL,
+    home_score     TINYINT UNSIGNED DEFAULT NULL,
+    away_score     TINYINT UNSIGNED DEFAULT NULL,
+    status         ENUM('scheduled','completed','postponed','cancelled') DEFAULT 'scheduled',
+    notes          TEXT DEFAULT NULL,
+    created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+echo "Ensured encounters table.\n";
+
+addColumnIfMissing($pdo, 'encounters', 'season',       'VARCHAR(20) DEFAULT NULL AFTER division');
+addColumnIfMissing($pdo, 'encounters', 'field_map_url', 'VARCHAR(500) DEFAULT NULL AFTER field');
 
 $pdo->exec("UPDATE teams SET featured = 1 LIMIT 3");
 echo "Featured first 3 teams.\n";

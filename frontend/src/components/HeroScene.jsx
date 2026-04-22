@@ -1,237 +1,191 @@
-import { useRef, useMemo } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Stars, Float, Sparkles } from '@react-three/drei'
-import * as THREE from 'three'
+import { useRef, useEffect } from 'react'
+import { motion } from 'framer-motion'
 
-// Generates the two characteristic sinusoidal seam curves of a baseball
-function useBaseballSeams(radius = 1.52) {
-  return useMemo(() => {
-    const R   = radius
-    const N   = 300
-    const mat = new THREE.MeshStandardMaterial({ color: '#cc1515', roughness: 0.65, metalness: 0.0 })
+/* ── Floating stadium dust particles ──────────────────────── */
 
-    const makeSeam = (offsetAngle = 0) => {
-      const pts = []
-      for (let i = 0; i <= N; i++) {
-        const t   = (i / N) * Math.PI * 2
-        // sinusoidal latitude oscillation — this matches the real baseball seam path
-        const phi   = t + offsetAngle
-        const theta = Math.PI / 2 + 0.58 * Math.sin(2 * t)
-        pts.push(new THREE.Vector3(
-          R * Math.sin(theta) * Math.cos(phi),
-          R * Math.cos(theta),
-          R * Math.sin(theta) * Math.sin(phi),
-        ))
-      }
-      const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5)
-      const geo   = new THREE.TubeGeometry(curve, 300, 0.028, 8, true)
-      return new THREE.Mesh(geo, mat)
-    }
+function ParticleField() {
+  const canvasRef = useRef(null)
 
-    return [makeSeam(0), makeSeam(Math.PI)] // two seams 180° apart
-  }, [radius])
-}
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
 
-function Baseball() {
-  const meshRef  = useRef()
-  const groupRef = useRef()
-  const seams    = useBaseballSeams(1.505)
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight }
+    resize()
+    window.addEventListener('resize', resize)
 
-  useFrame((state) => {
-    const t = state.clock.getElapsedTime()
-    if (meshRef.current) {
-      meshRef.current.rotation.x = t * 0.25
-      meshRef.current.rotation.y = t * 0.4
-    }
-    if (groupRef.current) {
-      groupRef.current.position.y = Math.sin(t * 0.7) * 0.25
-    }
-  })
-
-  return (
-    <group ref={groupRef}>
-      <Float speed={1.2} rotationIntensity={0.3} floatIntensity={0.4}>
-        <group ref={meshRef}>
-          {/* Ball body */}
-          <mesh castShadow>
-            <sphereGeometry args={[1.5, 128, 128]} />
-            <meshStandardMaterial
-              color="#f4ede0"
-              roughness={0.35}
-              metalness={0.0}
-              envMapIntensity={0.6}
-            />
-          </mesh>
-
-          {/* Seam stitches */}
-          {seams.map((seam, i) => (
-            <primitive key={i} object={seam} />
-          ))}
-
-          {/* Fine stitching dots along each seam */}
-          <StitchDots radius={1.51} />
-        </group>
-      </Float>
-    </group>
-  )
-}
-
-// Small raised dots to simulate thread texture on the seams
-function StitchDots({ radius = 1.51 }) {
-  const dots = useMemo(() => {
-    const R     = radius
-    const count = 80
-    const mat   = new THREE.MeshStandardMaterial({ color: '#aa0f0f', roughness: 0.8 })
-    const geo   = new THREE.SphereGeometry(0.018, 6, 6)
-    const group = new THREE.Group()
-
-    for (let s = 0; s < 2; s++) {
-      const offset = s === 0 ? 0 : Math.PI
-      for (let i = 0; i < count; i++) {
-        const t     = (i / count) * Math.PI * 2
-        const phi   = t + offset
-        const theta = Math.PI / 2 + 0.58 * Math.sin(2 * t)
-        const mesh  = new THREE.Mesh(geo, mat)
-        mesh.position.set(
-          R * Math.sin(theta) * Math.cos(phi),
-          R * Math.cos(theta),
-          R * Math.sin(theta) * Math.sin(phi),
-        )
-        group.add(mesh)
-      }
-    }
-    return group
-  }, [radius])
-
-  return <primitive object={dots} />
-}
-
-function StadiumField() {
-  return (
-    <group position={[0, -3.8, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      {/* Grass */}
-      <mesh receiveShadow>
-        <circleGeometry args={[28, 64]} />
-        <meshStandardMaterial color="#1e6b2e" roughness={0.95} metalness={0} />
-      </mesh>
-      {/* Dirt infield */}
-      <mesh position={[0, 0, 0.01]}>
-        <ringGeometry args={[0, 7, 4]} />
-        <meshStandardMaterial color="#7a4f2e" roughness={1} />
-      </mesh>
-      {/* Pitcher's mound */}
-      <mesh position={[0, 0, 0.02]}>
-        <circleGeometry args={[1.2, 32]} />
-        <meshStandardMaterial color="#6e4428" roughness={1} />
-      </mesh>
-      {/* Foul lines */}
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 14, 14, 0.015]} rotation={[0, 0, side * Math.PI / 4]}>
-          <planeGeometry args={[0.12, 28]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.5} opacity={0.6} transparent />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-function FloatingParticles() {
-  const pointsRef = useRef()
-
-  const points = useMemo(() => {
-    const positions = new Float32Array(120 * 3)
-    for (let i = 0; i < 120; i++) {
-      positions[i * 3]     = (Math.random() - 0.5) * 32
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 22
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 22
-    }
-    const geo = new THREE.BufferGeometry()
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    const mat = new THREE.PointsMaterial({
-      size: 0.07, color: '#80c0ff',
-      transparent: true, opacity: 0.6, sizeAttenuation: true,
+    const make = (c) => ({
+      x:      Math.random() * c.width,
+      y:      Math.random() * c.height,
+      vx:     (Math.random() - 0.5) * 0.2,
+      vy:     -(Math.random() * 0.3 + 0.05),
+      size:   Math.random() * 1.6 + 0.3,
+      alpha:  Math.random() * 0.4 + 0.08,
+      golden: Math.random() > 0.55,
+      life:   Math.random(),
     })
-    return new THREE.Points(geo, mat)
+
+    const particles = Array.from({ length: 180 }, () => make(canvas))
+    let raf
+
+    const tick = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      particles.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy; p.life += 0.0006
+        if (p.y < -10 || p.life > 1) { particles[i] = { ...make(canvas), y: canvas.height + 5 }; return }
+        const fade = p.life < 0.1 ? p.life / 0.1 : p.life > 0.85 ? (1 - p.life) / 0.15 : 1
+        ctx.globalAlpha = p.alpha * fade
+        ctx.fillStyle   = p.golden ? '#ffd075' : '#7ab8ff'
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill()
+      })
+      raf = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize) }
   }, [])
 
-  useFrame((state) => {
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y = state.clock.getElapsedTime() * 0.025
-    }
-  })
-
-  return <primitive ref={pointsRef} object={points} />
+  return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
 }
 
-function Lights() {
+/* ── Stadium spotlight beams ──────────────────────────────── */
+
+const BEAMS = [
+  { left: '8%',  top: '-6%', angle: 32,  sweep: 22, dur: 13, delay: 0,   color: 'rgba(255,248,190,0.08)' },
+  { left: '28%', top: '-9%', angle: 50,  sweep: 30, dur: 18, delay: 2.8, color: 'rgba(190,220,255,0.06)' },
+  { left: '68%', top: '-9%', angle: -46, sweep: 28, dur: 14, delay: 1.2, color: 'rgba(255,248,190,0.08)' },
+  { left: '88%', top: '-6%', angle: -28, sweep: 20, dur: 11, delay: 4.0, color: 'rgba(190,220,255,0.06)' },
+]
+
+function SpotlightBeams() {
   return (
-    <>
-      {/* Strong ambient so nothing is pitch-black */}
-      <ambientLight intensity={1.8} color="#d8eaff" />
-
-      {/* Main key light — warm white from upper-front-left */}
-      <directionalLight
-        position={[-6, 10, 8]}
-        intensity={3.5}
-        color="#fff8f0"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-      />
-
-      {/* Fill light — soft blue from right */}
-      <directionalLight position={[8, 4, 2]} intensity={1.5} color="#aad4ff" />
-
-      {/* Rim / back light — cool blue from behind */}
-      <directionalLight position={[0, 3, -10]} intensity={1.2} color="#6699ff" />
-
-      {/* Stadium-style spot lights from above */}
-      <spotLight
-        position={[-8, 14, 4]}
-        angle={0.35} penumbra={0.6}
-        intensity={80} color="#fff5e0"
-        castShadow
-      />
-      <spotLight
-        position={[8, 14, 4]}
-        angle={0.35} penumbra={0.6}
-        intensity={80} color="#fff5e0"
-        castShadow
-      />
-
-      {/* Subtle blue accent below the ball */}
-      <pointLight position={[0, -2, 4]} intensity={6} color="#3366ff" />
-    </>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+      {BEAMS.map((b, i) => (
+        <motion.div key={i}
+          style={{
+            position: 'absolute', left: b.left, top: b.top,
+            width: '460px', height: '130vh',
+            background: `linear-gradient(to bottom, ${b.color}, transparent 70%)`,
+            clipPath: 'polygon(50% 0%, 4% 100%, 96% 100%)',
+            transformOrigin: '50% 0%',
+          }}
+          animate={{ rotate: [b.angle - b.sweep / 2, b.angle + b.sweep / 2, b.angle - b.sweep / 2] }}
+          transition={{ duration: b.dur, delay: b.delay, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      ))}
+    </div>
   )
 }
 
-function CameraRig() {
-  const { camera } = useThree()
-  useFrame((state) => {
-    const t = state.clock.getElapsedTime()
-    camera.position.x = Math.sin(t * 0.07) * 2.5
-    camera.position.y = 2 + Math.sin(t * 0.05) * 0.4
-    camera.lookAt(0, 0, 0)
-  })
-  return null
+/* ── Baseball diamond (bird's-eye with CSS perspective) ───── */
+
+function BaseballDiamond() {
+  return (
+    <div
+      style={{
+        position:        'absolute',
+        bottom:          '-18%',
+        left:            '-15%',
+        right:           '-15%',
+        transform:       'perspective(700px) rotateX(52deg)',
+        transformOrigin: '50% 100%',
+        pointerEvents:   'none',
+      }}
+    >
+      <svg
+        viewBox="0 0 800 560"
+        style={{ width: '100%', opacity: 0.62, display: 'block',
+                 filter: 'drop-shadow(0 -30px 80px rgba(15,60,20,0.8))' }}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          {/* Alternating mow stripes */}
+          <pattern id="hf-grass" x="0" y="0" width="44" height="560" patternUnits="userSpaceOnUse">
+            <rect x="0"  width="22" height="560" fill="#1a6228" />
+            <rect x="22" width="22" height="560" fill="#155022" />
+          </pattern>
+          {/* Fade the edges to black */}
+          <radialGradient id="hf-fade" cx="50%" cy="90%" r="75%">
+            <stop offset="0%"   stopOpacity="0" stopColor="black" />
+            <stop offset="75%"  stopOpacity="0" stopColor="black" />
+            <stop offset="100%" stopOpacity="1" stopColor="black" />
+          </radialGradient>
+          <clipPath id="hf-field">
+            {/* Wedge from home plate to outfield wall */}
+            <path d="M 400,530 L 20,10 A 520,520 0 0,1 780,10 Z" />
+          </clipPath>
+        </defs>
+
+        {/* Outfield grass */}
+        <path d="M 400,530 L 20,10 A 520,520 0 0,1 780,10 Z" fill="url(#hf-grass)" />
+
+        {/* Warning track ring */}
+        <path d="M 400,530 L 20,10 A 520,520 0 0,1 780,10 Z"
+              fill="none" stroke="#c87940" strokeWidth="22" opacity="0.45"
+              clipPath="url(#hf-field)" />
+
+        {/* Infield dirt diamond */}
+        <polygon points="400,235 548,375 400,515 252,375" fill="#9b6a3e" />
+
+        {/* Infield grass (inside the baselines) */}
+        <polygon points="400,260 528,375 400,490 272,375" fill="url(#hf-grass)" opacity="0.65" />
+
+        {/* Pitcher's mound */}
+        <ellipse cx="400" cy="375" rx="22" ry="16" fill="#8a5c30" />
+        <ellipse cx="400" cy="372" rx="10" ry="7"  fill="#7a5028" />
+
+        {/* Home plate */}
+        <polygon points="400,515 388,505 388,490 412,490 412,505" fill="white" opacity="0.95" />
+
+        {/* Batter's boxes */}
+        <rect x="350" y="490" width="34" height="24" rx="1" fill="none" stroke="white" strokeWidth="1.5" opacity="0.5" />
+        <rect x="416" y="490" width="34" height="24" rx="1" fill="none" stroke="white" strokeWidth="1.5" opacity="0.5" />
+
+        {/* Bases (rotated squares) */}
+        {/* 2nd base */}
+        <rect x="391" y="226" width="18" height="18" fill="white" opacity="0.95"
+              transform="rotate(45, 400, 235)" />
+        {/* 3rd base */}
+        <rect x="243" y="366" width="18" height="18" fill="white" opacity="0.95"
+              transform="rotate(45, 252, 375)" />
+        {/* 1st base */}
+        <rect x="539" y="366" width="18" height="18" fill="white" opacity="0.95"
+              transform="rotate(45, 548, 375)" />
+
+        {/* Foul lines */}
+        <line x1="400" y1="515" x2="20"  y2="10" stroke="white" strokeWidth="2.5" opacity="0.65" />
+        <line x1="400" y1="515" x2="780" y2="10" stroke="white" strokeWidth="2.5" opacity="0.65" />
+
+        {/* Base paths */}
+        <polygon points="400,235 548,375 400,515 252,375" fill="none"
+                 stroke="white" strokeWidth="1.5" opacity="0.25" strokeDasharray="6 4" />
+
+        {/* Edge fade overlay */}
+        <rect x="0" y="0" width="800" height="560" fill="url(#hf-fade)" />
+      </svg>
+    </div>
+  )
 }
+
+/* ── Scene ────────────────────────────────────────────────── */
 
 export default function HeroScene() {
   return (
-    <Canvas
-      camera={{ position: [0, 2, 8], fov: 58 }}
-      shadows
-      gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.4 }}
-      style={{ position: 'absolute', inset: 0 }}
-    >
-      <CameraRig />
-      <Lights />
-      <Stars radius={120} depth={60} count={4000} factor={4} saturation={0} fade speed={0.8} />
-      <Sparkles count={50} scale={10} size={1.5} speed={0.3} color="#80c0ff" opacity={0.6} />
-      <Baseball />
-      <StadiumField />
-      <FloatingParticles />
-      {/* Lighter fog so field is visible but scene has depth */}
-      <fog attach="fog" args={['#08102a', 25, 60]} />
-    </Canvas>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+      {/* Stadium green glow from the field below */}
+      <div style={{
+        position: 'absolute', inset: 0,
+        background: 'radial-gradient(ellipse 130% 55% at 50% 125%, rgba(8,48,14,0.8) 0%, transparent 60%)',
+      }} />
+      {/* Cool blue from stadium lights above */}
+      <div style={{
+        position: 'absolute', inset: 0,
+        background: 'radial-gradient(ellipse 100% 45% at 50% -5%, rgba(15,45,110,0.2) 0%, transparent 65%)',
+      }} />
+
+      <SpotlightBeams />
+      <ParticleField />
+      <BaseballDiamond />
+    </div>
   )
 }

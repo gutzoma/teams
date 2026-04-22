@@ -43,6 +43,7 @@ function PlayerForm({ item, onClose }) {
     defaultValues: {
       team_id:     item?.team_id     ?? '',
       name:        item?.name        ?? '',
+      nickname:    item?.nickname    ?? '',
       number:      item?.number      ?? '',
       position:    item?.position    ?? '',
       nationality: item?.nationality ?? '',
@@ -110,6 +111,8 @@ function PlayerForm({ item, onClose }) {
             <div>
               <label className="form-label">Nombre Completo *</label>
               <input type="text" className="form-input" {...register('name', { required: true })} />
+              <label className="form-label mt-3">Apodo / Nickname</label>
+              <input type="text" className="form-input" placeholder='Ej: "El Toro", "Mookie"' {...register('nickname')} />
             </div>
           </div>
 

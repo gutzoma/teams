@@ -6,6 +6,13 @@ import Navbar  from '../components/Navbar'
 import Footer  from '../components/Footer'
 import { getEncounters } from '../api/api'
 
+const isDescansa = (enc) => {
+  const away  = (enc.away_display  ?? enc.away_team_name  ?? '').toLowerCase().trim()
+  const home  = (enc.home_display  ?? enc.home_team_name  ?? '').toLowerCase().trim()
+  const field = (enc.field ?? '').toLowerCase().trim()
+  return away === 'descansa' || home === 'descansa' || field === 'descansa'
+}
+
 const STATUS_LABELS = { scheduled: 'Programado', completed: 'Finalizado', postponed: 'Pospuesto' }
 const STATUS_COLORS = {
   scheduled:  'text-brand-400 bg-brand-400/10 border-brand-400/30',
@@ -49,6 +56,42 @@ function TeamDisplay({ logo, name, color, won }) {
   )
 }
 
+function DescansaRow({ enc, i }) {
+  const date     = new Date(enc.game_date)
+  const validDate = !isNaN(date.getTime())
+  const awayIsTag = (enc.away_display ?? '').toLowerCase().trim() === 'descansa'
+  const homeIsTag = (enc.home_display ?? '').toLowerCase().trim() === 'descansa'
+  const teams = [
+    !homeIsTag && enc.home_display,
+    !awayIsTag && enc.away_display,
+  ].filter(Boolean)
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: i * 0.04 }}
+      className="px-6 py-4 flex flex-wrap items-center gap-3"
+    >
+      <span className="text-xl opacity-35 select-none">💤</span>
+      <div className="flex-1 min-w-0">
+        <p className="text-white/55 font-semibold text-sm truncate">
+          {teams.join(' · ')}
+        </p>
+        <p className="text-white/25 text-xs mt-0.5">Semana de descanso</p>
+      </div>
+      {validDate && (
+        <span className="text-white/20 text-xs whitespace-nowrap">
+          {date.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })}
+        </span>
+      )}
+      <span className="px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-white/5 text-white/30 border border-white/10">
+        DESCANSA
+      </span>
+    </motion.div>
+  )
+}
+
 function DivisionTable({ division, encounters }) {
   const [expanded, setExpanded] = useState(true)
 
@@ -74,11 +117,14 @@ function DivisionTable({ division, encounters }) {
       {expanded && (
         <div className="divide-y divide-white/5">
           {encounters.map((enc, i) => {
+            if (isDescansa(enc)) return <DescansaRow key={enc.id} enc={enc} i={i} />
+
             const date    = new Date(enc.game_date)
             const hasScore = enc.home_score !== null && enc.away_score !== null
             const homeWon = hasScore ? enc.home_score > enc.away_score : null
             const awayWon = hasScore ? enc.away_score > enc.home_score : null
             const Icon    = STATUS_ICONS[enc.status]
+            const showField = enc.field && enc.field.toLowerCase().trim() !== 'descansa'
 
             return (
               <motion.div
@@ -98,7 +144,7 @@ function DivisionTable({ division, encounters }) {
                       </span>
                       <span className="text-white/20">·</span>
                       <span>{date.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span>
-                      {enc.field && (
+                      {showField && (
                         enc.field_map_url ? (
                           <a
                             href={enc.field_map_url}
@@ -352,9 +398,11 @@ export default function Encuentros() {
         ) : (
           <div className="space-y-6">
             {Object.entries(grouped)
-              .sort(([divisionA], [divisionB]) =>
-                divisionA.localeCompare(divisionB),
-              )
+              .sort(([a], [b]) => {
+                if (a === 'ESP') return -1
+                if (b === 'ESP') return 1
+                return a.localeCompare(b)
+              })
               .map(([division, encounters]) => (
                 <DivisionTable
                   key={division}
