@@ -2,5 +2,8 @@ docker-compose.yml
 .env    
 /backend/node_modules
 /backend/config/
-/backend/uploads/
+backend/uploads/
 /mysql/
+/frontend/node_modules
+/frontend/dist/
+backup.sql

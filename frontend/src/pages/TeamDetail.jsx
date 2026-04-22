@@ -77,30 +77,6 @@ function SharePanel({ teamName, color }) {
       ),
       bg: 'bg-[#25d366]/10 hover:bg-[#25d366]/25 text-[#25d366]',
     },
-    {
-      label: 'Twitter / X',
-      href:  `https://twitter.com/intent/tweet?text=${text}&url=${encoded}`,
-      icon: (
-        <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.262 5.636 5.9-5.636zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-        </svg>
-      ),
-      bg: 'bg-white/5 hover:bg-white/10 text-white/70',
-    },
-    {
-      label: 'Instagram',
-      href:  null,
-      action: copyLink,
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-          <circle cx="12" cy="12" r="4"/>
-          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-        </svg>
-      ),
-      bg: 'bg-[#e1306c]/10 hover:bg-[#e1306c]/25 text-[#e1306c]',
-      tooltip: 'Copia el link para compartir en Instagram',
-    },
   ]
 
   return (

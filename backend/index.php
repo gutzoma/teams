@@ -1,6 +1,22 @@
 <?php
 declare(strict_types=1);
 
+// Load .env file into $_ENV (simple parser, no dependencies needed)
+$envFile = __DIR__ . '/.env';
+if (file_exists($envFile)) {
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) continue;
+        [$key, $val] = explode('=', $line, 2);
+        $key = trim($key);
+        $val = trim($val, " \t\r\n\"'");
+        if ($key !== '' && !array_key_exists($key, $_ENV)) {
+            $_ENV[$key] = $val;
+            putenv("{$key}={$val}");
+        }
+    }
+}
+
 // CORS headers
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
@@ -26,20 +42,20 @@ require_once __DIR__ . '/controllers/UploadController.php';
 require_once __DIR__ . '/controllers/EncounterController.php';
 require_once __DIR__ . '/controllers/AdvertisementController.php';
 
+// Ajuste: eliminar correctamente el prefijo /backend/api
 $uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$uri    = rtrim(preg_replace('#^/api#', '', $uri), '/');
+$uri    = rtrim(preg_replace('#^/backend/api#', '', $uri), '/');
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Extract ID from URI like /news/5
+// Extraer segmentos
 $segments = explode('/', trim($uri, '/'));
 $resource = $segments[0] ?? '';
 $id       = isset($segments[1]) && is_numeric($segments[1]) ? (int)$segments[1] : null;
 $slug     = isset($segments[1]) && !is_numeric($segments[1]) && $segments[1] !== '' ? $segments[1] : null;
-$sub      = isset($segments[2]) ? $segments[2] : null;
+$sub      = $segments[2] ?? null;
 
 try {
     switch ($resource) {
-        // --- Auth ---
         case 'auth':
             $action = $segments[1] ?? '';
             if ($method === 'POST' && $action === 'login')  { AuthController::login();  break; }
@@ -48,7 +64,6 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
-        // --- News ---
         case 'news':
             if ($method === 'GET'    && !$id)  { NewsController::index();         break; }
             if ($method === 'GET'    && $id)   { NewsController::show($id);       break; }
@@ -58,7 +73,6 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
-        // --- Banners ---
         case 'banners':
             if ($method === 'GET'    && !$id)  { BannerController::index();       break; }
             if ($method === 'GET'    && $id)   { BannerController::show($id);     break; }
@@ -68,18 +82,16 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
-        // --- Teams ---
         case 'teams':
-            if ($method === 'GET'    && !$id && !$slug) { TeamController::index();              break; }
-            if ($method === 'GET'    && $id)            { TeamController::show($id);             break; }
-            if ($method === 'GET'    && $slug)          { TeamController::showBySlug($slug);     break; }
-            if ($method === 'POST'   && !$id && !$slug) { TeamController::store();               break; }
-            if ($method === 'PUT'    && $id)            { TeamController::update($id);            break; }
-            if ($method === 'DELETE' && $id)            { TeamController::destroy($id);           break; }
+            if ($method === 'GET'    && !$id && !$slug) { TeamController::index();          break; }
+            if ($method === 'GET'    && $id)            { TeamController::show($id);        break; }
+            if ($method === 'GET'    && $slug)          { TeamController::showBySlug($slug);break; }
+            if ($method === 'POST'   && !$id && !$slug) { TeamController::store();          break; }
+            if ($method === 'PUT'    && $id)            { TeamController::update($id);      break; }
+            if ($method === 'DELETE' && $id)            { TeamController::destroy($id);     break; }
             error('Ruta no encontrada', 404);
             break;
 
-        // --- Players ---
         case 'players':
             if ($method === 'GET'    && !$id)  { PlayerController::index();       break; }
             if ($method === 'GET'    && $id)   { PlayerController::show($id);     break; }
@@ -89,7 +101,6 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
-        // --- Events ---
         case 'events':
             if ($method === 'GET'    && !$id)  { EventController::index();        break; }
             if ($method === 'GET'    && $id)   { EventController::show($id);      break; }
@@ -99,7 +110,6 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
-        // --- Encounters ---
         case 'encounters':
             $action2 = $segments[1] ?? '';
             if ($method === 'GET'    && !$id)           { EncounterController::index();        break; }
@@ -110,7 +120,6 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
-        // --- Advertisements ---
         case 'advertisements':
             if ($method === 'GET'    && !$id)  { AdvertisementController::index();       break; }
             if ($method === 'POST'   && !$id)  { AdvertisementController::store();       break; }
@@ -119,10 +128,13 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
-        // --- Upload ---
         case 'upload':
             if ($method === 'POST') { UploadController::upload(); break; }
-            error('Ruta no encontrada', 404);
+            error('Método no permitido en upload', 405);
+            break;
+
+        case 'admin':
+            include __DIR__ . '/admin/index.php';
             break;
 
         default:

@@ -31,21 +31,40 @@ class UploadController {
 
         $ext      = pathinfo($file['name'], PATHINFO_EXTENSION);
         $filename = uniqid('img_', true) . '.' . strtolower($ext);
-        $uploadDir = $_ENV['UPLOAD_DIR'] ?? getenv('UPLOAD_DIR') ?? __DIR__ . '/../uploads';
+
+        // Resolve upload directory: if env var is relative, anchor it to the backend root
+        $envDir    = $_ENV['UPLOAD_DIR'] ?? getenv('UPLOAD_DIR') ?? '';
+        $backendRoot = dirname(__DIR__); // controllers/ -> backend/
+        if ($envDir === '' || $envDir === null) {
+            $uploadDir = $backendRoot . '/uploads';
+        } elseif ($envDir[0] === '/') {
+            $uploadDir = rtrim($envDir, '/');
+        } else {
+            $uploadDir = $backendRoot . '/' . trim($envDir, '/');
+        }
 
         if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0775, true);
+            if (!mkdir($uploadDir, 0775, true)) {
+                error('No se pudo crear el directorio de uploads: ' . $uploadDir, 500);
+            }
+        }
+
+        if (!is_writable($uploadDir)) {
+            error('El directorio de uploads no tiene permisos de escritura: ' . $uploadDir, 500);
         }
 
         $destination = $uploadDir . '/' . $filename;
 
         if (!move_uploaded_file($file['tmp_name'], $destination)) {
-            error('No se pudo guardar el archivo', 500);
+            error('No se pudo guardar el archivo en: ' . $destination, 500);
         }
+
+        // Public URL: configurable via UPLOAD_URL env var
+        $uploadUrl = rtrim($_ENV['UPLOAD_URL'] ?? getenv('UPLOAD_URL') ?? '/uploads', '/');
 
         success([
             'filename' => $filename,
-            'url'      => '/uploads/' . $filename,
+            'url'      => $uploadUrl . '/' . $filename,
             'size'     => $file['size'],
             'mime'     => $mime,
         ], 'Archivo subido exitosamente', 201);
