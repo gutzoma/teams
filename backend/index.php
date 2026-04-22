@@ -33,6 +33,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 $segments = explode('/', trim($uri, '/'));
 $resource = $segments[0] ?? '';
 $id       = isset($segments[1]) && is_numeric($segments[1]) ? (int)$segments[1] : null;
+$slug     = isset($segments[1]) && !is_numeric($segments[1]) && $segments[1] !== '' ? $segments[1] : null;
 $sub      = isset($segments[2]) ? $segments[2] : null;
 
 try {
@@ -68,11 +69,12 @@ try {
 
         // --- Teams ---
         case 'teams':
-            if ($method === 'GET'    && !$id)  { TeamController::index();         break; }
-            if ($method === 'GET'    && $id)   { TeamController::show($id);       break; }
-            if ($method === 'POST'   && !$id)  { TeamController::store();         break; }
-            if ($method === 'PUT'    && $id)   { TeamController::update($id);     break; }
-            if ($method === 'DELETE' && $id)   { TeamController::destroy($id);    break; }
+            if ($method === 'GET'    && !$id && !$slug) { TeamController::index();              break; }
+            if ($method === 'GET'    && $id)            { TeamController::show($id);             break; }
+            if ($method === 'GET'    && $slug)          { TeamController::showBySlug($slug);     break; }
+            if ($method === 'POST'   && !$id && !$slug) { TeamController::store();               break; }
+            if ($method === 'PUT'    && $id)            { TeamController::update($id);            break; }
+            if ($method === 'DELETE' && $id)            { TeamController::destroy($id);           break; }
             error('Ruta no encontrada', 404);
             break;
 

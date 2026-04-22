@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(curl -s http://localhost/api/encounters?week=current)"
+      "Bash(curl -s http://localhost/api/encounters?week=current)",
+      "Bash(curl -s \"http://localhost/api/teams/coatimeh\")",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(d['data']['name'], d['data']['slug']\\)\")"
     ]
   }
 }

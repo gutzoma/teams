@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation, Calendar, Clock, CheckCircle, AlertTriangle } from 'lucide-react'
+import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation, Calendar, Clock, CheckCircle, AlertTriangle, Share2, Copy, Check } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { getTeam, getEncounters } from '../api/api'
@@ -40,6 +40,131 @@ function useAnimatedNumber(target, duration = 1200) {
     return () => observer.disconnect()
   }, [target, duration])
   return [count, ref]
+}
+
+/* ─── share panel ────────────────────────────────────────── */
+
+function SharePanel({ teamName, color }) {
+  const [copied, setCopied] = useState(false)
+  const url = typeof window !== 'undefined' ? window.location.href : ''
+  const encoded = encodeURIComponent(url)
+  const text    = encodeURIComponent(`¡Mira el equipo ${teamName} en SoloBeis!`)
+
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(url)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  const socials = [
+    {
+      label: 'Facebook',
+      href:  `https://www.facebook.com/sharer/sharer.php?u=${encoded}`,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+        </svg>
+      ),
+      bg: 'bg-[#1877f2]/10 hover:bg-[#1877f2]/25 text-[#1877f2]',
+    },
+    {
+      label: 'WhatsApp',
+      href:  `https://wa.me/?text=${text}%20${encoded}`,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347"/>
+        </svg>
+      ),
+      bg: 'bg-[#25d366]/10 hover:bg-[#25d366]/25 text-[#25d366]',
+    },
+    {
+      label: 'Twitter / X',
+      href:  `https://twitter.com/intent/tweet?text=${text}&url=${encoded}`,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.262 5.636 5.9-5.636zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+      ),
+      bg: 'bg-white/5 hover:bg-white/10 text-white/70',
+    },
+    {
+      label: 'Instagram',
+      href:  null,
+      action: copyLink,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      ),
+      bg: 'bg-[#e1306c]/10 hover:bg-[#e1306c]/25 text-[#e1306c]',
+      tooltip: 'Copia el link para compartir en Instagram',
+    },
+  ]
+
+  return (
+    <div className="glass-card p-6">
+      <h2 className="font-semibold text-white mb-4 flex items-center gap-2">
+        <Share2 size={16} /> Compartir
+      </h2>
+
+      {/* QR Code */}
+      <div className="flex flex-col items-center mb-5">
+        <div className="w-36 h-36 rounded-2xl overflow-hidden bg-white p-2">
+          <img
+            src={`https://api.qrserver.com/v1/create-qr-code/?data=${encoded}&size=160x160&margin=0`}
+            alt="QR Code"
+            className="w-full h-full object-contain"
+          />
+        </div>
+        <p className="text-white/30 text-xs mt-2">Escanea para abrir la página</p>
+      </div>
+
+      {/* Copy link */}
+      <button
+        onClick={copyLink}
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors mb-4 text-sm"
+      >
+        <span className="text-white/50 truncate flex-1 text-left">{url}</span>
+        {copied
+          ? <Check size={15} className="text-green-400 flex-shrink-0" />
+          : <Copy size={15} className="text-white/30 flex-shrink-0" />
+        }
+      </button>
+
+      {/* Social buttons */}
+      <div className="grid grid-cols-2 gap-2">
+        {socials.map(s => (
+          s.href
+            ? (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${s.bg}`}
+                title={s.tooltip}
+              >
+                {s.icon}
+                {s.label}
+              </a>
+            )
+            : (
+              <button
+                key={s.label}
+                onClick={s.action}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${s.bg}`}
+                title={s.tooltip}
+              >
+                {s.icon}
+                {s.label}
+              </button>
+            )
+        ))}
+      </div>
+    </div>
+  )
 }
 
 /* ─── baseball card modal ────────────────────────────────── */
@@ -395,28 +520,30 @@ function SeasonGameRow({ enc, teamId, index }) {
 /* ─── main page ──────────────────────────────────────────── */
 
 export default function TeamDetail() {
-  const { id } = useParams()
+  const { slug } = useParams()
   const [selectedPlayer, setSelectedPlayer] = useState(null)
 
   const { data, isLoading } = useQuery({
-    queryKey: ['team-detail', id],
-    queryFn:  () => getTeam(id),
+    queryKey: ['team-detail', slug],
+    queryFn:  () => getTeam(slug),
   })
   const team = data?.data
 
+  const teamId = team?.id
+
   // Encounters: game of the week for this team
   const { data: weekData } = useQuery({
-    queryKey: ['team-week-game', id],
-    queryFn:  () => getEncounters({ week: 'current', team_id: id }),
-    enabled:  !!id,
+    queryKey: ['team-week-game', teamId],
+    queryFn:  () => getEncounters({ week: 'current', team_id: teamId }),
+    enabled:  !!teamId,
   })
 
-  // Encounters: all season games (detect current season from data or use current year)
+  // Encounters: all season games
   const currentSeason = new Date().getFullYear().toString()
   const { data: seasonData } = useQuery({
-    queryKey: ['team-season', id, currentSeason],
-    queryFn:  () => getEncounters({ week: 'all', team_id: id, season: currentSeason }),
-    enabled:  !!id,
+    queryKey: ['team-season', teamId, currentSeason],
+    queryFn:  () => getEncounters({ week: 'all', team_id: teamId, season: currentSeason }),
+    enabled:  !!teamId,
   })
 
   const weekEncounters   = Object.values(weekData?.data?.grouped   ?? {}).flat()
@@ -509,6 +636,8 @@ export default function TeamDetail() {
                 )}
               </div>
             )}
+
+            <SharePanel teamName={team.name} color={color} />
           </div>
 
           {/* ── Right column ── */}

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { Search, X, CheckCircle, Clock, AlertTriangle, ChevronDown, ChevronUp, Navigation } from 'lucide-react'
 import Navbar  from '../components/Navbar'
 import Footer  from '../components/Footer'
@@ -39,11 +40,11 @@ function ScoreBadge({ homeScore, awayScore, homeDisplay, awayDisplay, status }) 
   return <span className="text-white/30 font-display text-xl">vs</span>
 }
 
-function TeamDisplay({ logo, name, color, won }) {
-  return (
+function TeamDisplay({ logo, name, color, won, slug }) {
+  const inner = (
     <div className={`flex flex-col items-center gap-2 min-w-0 ${won === false ? 'opacity-50' : ''}`}>
       <div
-        className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0"
+        className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-transform duration-150 hover:scale-105"
         style={{ background: color ? `${color}20` : 'rgba(255,255,255,0.05)', border: `1px solid ${color || 'rgba(255,255,255,0.1)'}40` }}
       >
         {logo
@@ -52,8 +53,22 @@ function TeamDisplay({ logo, name, color, won }) {
         }
       </div>
       <p className="text-white text-sm font-semibold text-center leading-tight max-w-[100px]">{name}</p>
+      {slug && (
+        <span className="text-brand-400 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+          Ver equipo →
+        </span>
+      )}
     </div>
   )
+
+  if (slug) {
+    return (
+      <Link to={`/equipos/${slug}`} className="group" onClick={e => e.stopPropagation()}>
+        {inner}
+      </Link>
+    )
+  }
+  return inner
 }
 
 function DescansaRow({ enc, i }) {
@@ -174,6 +189,7 @@ function DivisionTable({ division, encounters }) {
                       name={enc.home_display}
                       color={enc.home_color}
                       won={homeWon}
+                      slug={enc.home_slug}
                     />
 
                     <div className="flex flex-col items-center gap-1 flex-1">
@@ -197,6 +213,7 @@ function DivisionTable({ division, encounters }) {
                       name={enc.away_display}
                       color={enc.away_color}
                       won={awayWon}
+                      slug={enc.away_slug}
                     />
                   </div>
 

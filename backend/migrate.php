@@ -41,6 +41,20 @@ echo "Ensured encounters table.\n";
 addColumnIfMissing($pdo, 'encounters', 'season',       'VARCHAR(20) DEFAULT NULL AFTER division');
 addColumnIfMissing($pdo, 'encounters', 'field_map_url', 'VARCHAR(500) DEFAULT NULL AFTER field');
 
+// Regenerate slugs for all teams (keeps slugs fresh when names change)
+$teamsWithoutSlug = $pdo->query("SELECT id, name FROM teams")->fetchAll(PDO::FETCH_ASSOC);
+foreach ($teamsWithoutSlug as $t) {
+    $slug = strtolower($t['name']);
+    $map  = ['á'=>'a','à'=>'a','ä'=>'a','â'=>'a','ã'=>'a','é'=>'e','è'=>'e','ë'=>'e','ê'=>'e',
+             'í'=>'i','ì'=>'i','ï'=>'i','î'=>'i','ó'=>'o','ò'=>'o','ö'=>'o','ô'=>'o','õ'=>'o',
+             'ú'=>'u','ù'=>'u','ü'=>'u','û'=>'u','ñ'=>'n','ç'=>'c'];
+    $slug = strtr($slug, $map);
+    $slug = preg_replace('/[^a-z0-9\s-]/', '', $slug);
+    $slug = trim(preg_replace('/[\s]+/', '-', $slug), '-');
+    $pdo->prepare("UPDATE teams SET slug = ? WHERE id = ?")->execute([$slug, $t['id']]);
+    echo "Slugified team {$t['id']}: {$slug}\n";
+}
+
 $pdo->exec("UPDATE teams SET featured = 1 LIMIT 3");
 echo "Featured first 3 teams.\n";
 echo "Migration complete.\n";

@@ -56,8 +56,8 @@ class EncounterController {
         $whereSQL = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
         $sql = "SELECT e.*,
-                    ht.name AS home_name, ht.logo AS home_logo, ht.primary_color AS home_color,
-                    at.name AS away_name, at.logo AS away_logo, at.primary_color AS away_color
+                    ht.name AS home_name, ht.logo AS home_logo, ht.primary_color AS home_color, ht.slug AS home_slug,
+                    at.name AS away_name, at.logo AS away_logo, at.primary_color AS away_color, at.slug AS away_slug
                 FROM encounters e
                 LEFT JOIN teams ht ON e.home_team_id = ht.id
                 LEFT JOIN teams at ON e.away_team_id = at.id

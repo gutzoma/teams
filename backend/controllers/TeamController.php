@@ -14,24 +14,36 @@ class TeamController {
         success($teams);
     }
 
-    public static function show(int $id): void {
-        $db   = Database::getConnection();
-        $stmt = $db->prepare('SELECT * FROM teams WHERE id = ? OR slug = ? LIMIT 1');
-        $stmt->execute([$id, (string)$id]);
-        $team = $stmt->fetch();
-        if (!$team) error('Equipo no encontrado', 404);
-
-        // Load venue
-        $vStmt = $db->prepare('SELECT * FROM venues WHERE team_id = ?');
+    private static function loadTeamData(array $team, PDO $db): array {
+        $vStmt = $db->prepare('SELECT * FROM venues WHERE team_id = ? LIMIT 1');
         $vStmt->execute([$team['id']]);
-        $team['venues'] = $vStmt->fetchAll();
+        $venue = $vStmt->fetch() ?: null;
+        $team['venue']  = $venue;
+        $team['venues'] = $venue ? [$venue] : [];
 
-        // Load players
         $pStmt = $db->prepare('SELECT * FROM players WHERE team_id = ? AND active = 1 ORDER BY number ASC');
         $pStmt->execute([$team['id']]);
         $team['players'] = $pStmt->fetchAll();
 
-        success($team);
+        return $team;
+    }
+
+    public static function show(int $id): void {
+        $db   = Database::getConnection();
+        $stmt = $db->prepare('SELECT * FROM teams WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $team = $stmt->fetch();
+        if (!$team) error('Equipo no encontrado', 404);
+        success(self::loadTeamData($team, $db));
+    }
+
+    public static function showBySlug(string $slug): void {
+        $db   = Database::getConnection();
+        $stmt = $db->prepare('SELECT * FROM teams WHERE slug = ? LIMIT 1');
+        $stmt->execute([$slug]);
+        $team = $stmt->fetch();
+        if (!$team) error('Equipo no encontrado', 404);
+        success(self::loadTeamData($team, $db));
     }
 
     public static function store(): void {
@@ -95,6 +107,10 @@ class TeamController {
         $allowed = ['name', 'city', 'country', 'league', 'division', 'founded_year', 'description', 'logo', 'primary_color', 'secondary_color', 'championships', 'featured'];
         foreach ($allowed as $f) {
             if (array_key_exists($f, $body)) { $fields[] = "{$f} = ?"; $params[] = $body[$f]; }
+        }
+        if (!empty($body['name'])) {
+            $fields[] = 'slug = ?';
+            $params[] = slugify($body['name']);
         }
 
         if (!empty($fields)) {

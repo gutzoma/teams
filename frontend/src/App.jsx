@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import Lenis from 'lenis'
 import Home       from './pages/Home'
 import News       from './pages/News'
@@ -24,54 +24,15 @@ function ProtectedRoute({ children }) {
 }
 
 export default function App() {
-  const cursorRef    = useRef(null)
-  const cursorDotRef = useRef(null)
-
   useEffect(() => {
-    // Smooth scroll with Lenis
     const lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
     const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf) }
     requestAnimationFrame(raf)
-
-    // Custom cursor
-    const cursor    = cursorRef.current
-    const cursorDot = cursorDotRef.current
-    let mx = 0, my = 0, cx = 0, cy = 0
-
-    const moveCursor = (e) => {
-      mx = e.clientX
-      my = e.clientY
-      if (cursorDot) { cursorDot.style.left = mx + 'px'; cursorDot.style.top = my + 'px' }
-    }
-
-    const animCursor = () => {
-      cx += (mx - cx) * 0.12
-      cy += (my - cy) * 0.12
-      if (cursor) { cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px' }
-      requestAnimationFrame(animCursor)
-    }
-    animCursor()
-
-    const addHover = () => cursor?.classList.add('hover')
-    const rmHover  = () => cursor?.classList.remove('hover')
-
-    document.addEventListener('mousemove', moveCursor)
-    document.querySelectorAll('a, button, [data-cursor]').forEach(el => {
-      el.addEventListener('mouseenter', addHover)
-      el.addEventListener('mouseleave', rmHover)
-    })
-
-    return () => {
-      lenis.destroy()
-      document.removeEventListener('mousemove', moveCursor)
-    }
+    return () => lenis.destroy()
   }, [])
 
   return (
     <BrowserRouter>
-      <div ref={cursorRef}    className="cursor" />
-      <div ref={cursorDotRef} className="cursor-dot" />
-
       <Toaster
         position="top-right"
         toastOptions={{
@@ -85,7 +46,7 @@ export default function App() {
         <Route path="/noticias"   element={<News />} />
         <Route path="/noticias/:slug" element={<NewsDetail />} />
         <Route path="/equipos"       element={<Teams />} />
-        <Route path="/equipos/:id"   element={<TeamDetail />} />
+        <Route path="/equipos/:slug" element={<TeamDetail />} />
         <Route path="/encuentros"    element={<Encuentros />} />
 
         {/* Admin */}
