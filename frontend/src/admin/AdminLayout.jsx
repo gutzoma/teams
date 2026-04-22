@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, Newspaper, Image, Users, Trophy, Calendar,
-  LogOut, Menu, X, ChevronRight, Swords, Megaphone
+  LogOut, Menu, X, ChevronRight, Swords, Megaphone, ShoppingBag
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -15,7 +15,8 @@ const menuItems = [
   { label: 'Jugadores',  icon: Users,            to: '/admin/jugadores' },
   { label: 'Eventos',     icon: Calendar,   to: '/admin/eventos' },
   { label: 'Encuentros',  icon: Swords,     to: '/admin/encuentros' },
-  { label: 'Publicidad',  icon: Megaphone,  to: '/admin/publicidad' },
+  { label: 'Publicidad',  icon: Megaphone,    to: '/admin/publicidad' },
+  { label: 'Tienda',      icon: ShoppingBag,  to: '/admin/tienda' },
 ]
 
 export default function AdminLayout() {

@@ -17,6 +17,9 @@ import PlayerManager from './admin/PlayerManager'
 import EventManager       from './admin/EventManager'
 import EncounterManager       from './admin/EncounterManager'
 import AdvertisementManager   from './admin/AdvertisementManager'
+import StoreManager           from './admin/StoreManager'
+import Tienda                 from './pages/Tienda'
+import ProductDetail          from './pages/ProductDetail'
 import AdminLayout            from './admin/AdminLayout'
 
 function ProtectedRoute({ children }) {
@@ -49,6 +52,8 @@ export default function App() {
         <Route path="/equipos"       element={<Teams />} />
         <Route path="/:slug" element={<TeamDetail />} />
         <Route path="/encuentros"    element={<Encuentros />} />
+        <Route path="/tienda"        element={<Tienda />} />
+        <Route path="/tienda/:slug"  element={<ProductDetail />} />
 
         {/* Admin */}
         <Route path="/admin/login" element={<Login />} />
@@ -61,6 +66,7 @@ export default function App() {
           <Route path="eventos"       element={<EventManager />} />
           <Route path="encuentros"    element={<EncounterManager />} />
           <Route path="publicidad"    element={<AdvertisementManager />} />
+          <Route path="tienda"        element={<StoreManager />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

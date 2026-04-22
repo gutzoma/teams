@@ -41,6 +41,8 @@ require_once __DIR__ . '/controllers/EventController.php';
 require_once __DIR__ . '/controllers/UploadController.php';
 require_once __DIR__ . '/controllers/EncounterController.php';
 require_once __DIR__ . '/controllers/AdvertisementController.php';
+require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/SettingsController.php';
 
 // Ajuste: eliminar correctamente el prefijo /backend/api
 $uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -128,6 +130,26 @@ try {
             error('Ruta no encontrada', 404);
             break;
 
+        // --- Products ---
+        case 'products':
+            if ($method === 'GET'    && $slug === 'categories')  { ProductController::categories();      break; }
+            if ($method === 'GET'    && !$id && !$slug)          { ProductController::index();            break; }
+            if ($method === 'GET'    && $id)                     { ProductController::show($id);          break; }
+            if ($method === 'GET'    && $slug)                   { ProductController::showBySlug($slug);  break; }
+            if ($method === 'POST'   && !$id && !$slug)          { ProductController::store();            break; }
+            if ($method === 'PUT'    && $id)                     { ProductController::update($id);        break; }
+            if ($method === 'DELETE' && $id)                     { ProductController::destroy($id);       break; }
+            error('Ruta no encontrada', 404);
+            break;
+
+        // --- Settings ---
+        case 'settings':
+            if ($method === 'GET')                               { SettingsController::index();   break; }
+            if ($method === 'POST' || $method === 'PUT')        { SettingsController::update();  break; }
+            error('Ruta no encontrada', 404);
+            break;
+
+        // --- Upload ---
         case 'upload':
             if ($method === 'POST') { UploadController::upload(); break; }
             error('Método no permitido en upload', 405);

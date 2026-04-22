@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE = '/api'
+const API_BASE = '/backend/api'
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -72,6 +72,18 @@ export const importEncounterCsv = (file)  => {
   form.append('csv', file)
   return api.post('/encounters/import', form, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
+
+// Products
+export const getProducts         = (params) => api.get('/products', { params })
+export const getProduct          = (slug)   => api.get(`/products/${slug}`)
+export const getProductCategories= ()       => api.get('/products/categories')
+export const createProduct       = (data)   => api.post('/products', data)
+export const updateProduct       = (id, d)  => api.put(`/products/${id}`, d)
+export const deleteProduct       = (id)     => api.delete(`/products/${id}`)
+
+// Settings
+export const getSettings         = ()       => api.get('/settings')
+export const updateSettings      = (data)   => api.post('/settings', data)
 
 // Advertisements
 export const getAdvertisements    = (params) => api.get('/advertisements', { params })

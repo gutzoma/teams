@@ -81,4 +81,36 @@ foreach ($teamsWithoutSlug as $t) {
 
 $pdo->exec("UPDATE teams SET featured = 1 LIMIT 3");
 echo "Featured first 3 teams.\n";
+// Add 'tienda' position to banners ENUM
+try {
+    $pdo->exec("ALTER TABLE banners MODIFY COLUMN position ENUM('hero','sidebar','footer','tienda') DEFAULT 'hero'");
+    echo "Updated banners.position enum.\n";
+} catch (Exception $e) {
+    echo "banners.position: " . $e->getMessage() . "\n";
+}
+
+// Products table
+$pdo->exec("CREATE TABLE IF NOT EXISTS `products` (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(255) NOT NULL,
+    slug        VARCHAR(255) NOT NULL,
+    description TEXT DEFAULT NULL,
+    price       DECIMAL(10,2) DEFAULT NULL,
+    category    VARCHAR(100) DEFAULT NULL,
+    images      JSON DEFAULT NULL,
+    active      TINYINT(1) DEFAULT 1,
+    featured    TINYINT(1) DEFAULT 0,
+    sort_order  INT DEFAULT 0,
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_product_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+echo "Ensured products table.\n";
+
+// Settings table (key-value store for WhatsApp config, etc.)
+$pdo->exec("CREATE TABLE IF NOT EXISTS `settings` (
+    setting_key   VARCHAR(100) NOT NULL PRIMARY KEY,
+    setting_value TEXT DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+echo "Ensured settings table.\n";
+
 echo "Migration complete.\n";
