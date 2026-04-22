@@ -226,8 +226,8 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
             <AnimatedCounter end={30}    label="Equipos MLB"         suffix="+" />
             <AnimatedCounter end={162}   label="Juegos por Temporada" />
-            <AnimatedCounter end={27}    label="Series Mundiales NYY" />
-            <AnimatedCounter end={2025}  label="Temporada Actual" />
+            {/* <AnimatedCounter end={27}    label="Series Mundiales NYY" /> 
+            <AnimatedCounter end={2025}  label="Temporada Actual" />*/}
           </div>
         </div>
       </section>

@@ -208,14 +208,29 @@ export default function Encuentros() {
         <div className="absolute inset-0 field-lines opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-br from-brand-900/20 via-transparent to-transparent" />
         <div className="max-w-7xl mx-auto px-6 relative">
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="section-sub text-brand-400 mb-3">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="section-sub text-brand-400 mb-3"
+          >
             Calendario de Juegos
           </motion.p>
-          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="section-title">
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="section-title"
+          >
             ENCUENTROS
           </motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="text-white/40 mt-4 text-lg max-w-xl">
-            Juegos de la semana organizados por división. Resultados y marcadores en tiempo real.
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="text-white/40 mt-4 text-lg max-w-xl"
+          >
+            Juegos de la semana organizados por división. Resultados y
+            marcadores en tiempo real.
           </motion.p>
         </div>
       </div>
@@ -224,21 +239,24 @@ export default function Encuentros() {
         {/* Week / Search mode toggle */}
         <div className="flex flex-wrap gap-2 mb-6">
           <button
-            onClick={() => { setWeekMode('current'); clearSearch() }}
-            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${weekMode === 'current' && !isSearching ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30' : 'bg-white/5 text-white/50 hover:text-white'}`}
+            onClick={() => {
+              setWeekMode("current");
+              clearSearch();
+            }}
+            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${weekMode === "current" && !isSearching ? "bg-brand-600 text-white shadow-lg shadow-brand-600/30" : "bg-white/5 text-white/50 hover:text-white"}`}
           >
             Esta Semana
           </button>
           <button
-            onClick={() => setWeekMode('all')}
-            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${weekMode === 'all' || isSearching ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30' : 'bg-white/5 text-white/50 hover:text-white'}`}
+            onClick={() => setWeekMode("all")}
+            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${weekMode === "all" || isSearching ? "bg-brand-600 text-white shadow-lg shadow-brand-600/30" : "bg-white/5 text-white/50 hover:text-white"}`}
           >
             Buscar / Historial
           </button>
         </div>
 
         {/* Search filters */}
-        {(weekMode === 'all' || isSearching) && (
+        {(weekMode === "all" || isSearching) && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -246,16 +264,22 @@ export default function Encuentros() {
           >
             {/* Team search */}
             <div className="flex-1 min-w-[200px] relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none"
+              />
               <input
                 type="text"
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar equipo..."
                 className="form-input pl-9 w-full"
               />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white">
+                <button
+                  onClick={() => setSearch("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"
+                >
                   <X size={14} />
                 </button>
               )}
@@ -264,18 +288,31 @@ export default function Encuentros() {
             {/* Date from */}
             <div className="flex-1 min-w-[160px]">
               <label className="block text-white/40 text-xs mb-1">Desde</label>
-              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="form-input w-full" />
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                className="form-input w-full"
+              />
             </div>
 
             {/* Date to */}
             <div className="flex-1 min-w-[160px]">
               <label className="block text-white/40 text-xs mb-1">Hasta</label>
-              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="form-input w-full" />
+              <input
+                type="date"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                className="form-input w-full"
+              />
             </div>
 
             {isSearching && (
               <div className="flex items-end">
-                <button onClick={clearSearch} className="btn-outline text-sm h-10">
+                <button
+                  onClick={clearSearch}
+                  className="btn-outline text-sm h-10"
+                >
                   <X size={14} /> Limpiar
                 </button>
               </div>
@@ -285,29 +322,51 @@ export default function Encuentros() {
 
         {/* Results */}
         {isLoading ? (
-          <div className="flex justify-center py-32"><div className="spinner" /></div>
+          <div className="flex justify-center py-32">
+            <div className="spinner" />
+          </div>
         ) : total === 0 ? (
           <div className="text-center py-32 text-white/30">
             <p className="text-6xl mb-4">⚾</p>
             <p className="text-lg mb-2">
-              {isSearching ? 'Sin resultados para tu búsqueda' : 'No hay juegos programados esta semana'}
+              {isSearching
+                ? "Sin resultados para tu búsqueda"
+                : "No hay juegos programados esta semana"}
             </p>
             {isSearching ? (
-              <button onClick={clearSearch} className="mt-4 btn-outline text-sm">Limpiar búsqueda</button>
+              <button
+                onClick={clearSearch}
+                className="mt-4 btn-outline text-sm"
+              >
+                Limpiar búsqueda
+              </button>
             ) : (
-              <button onClick={() => setWeekMode('all')} className="mt-4 btn-outline text-sm">Ver historial completo</button>
+              <button
+                onClick={() => setWeekMode("all")}
+                className="mt-4 btn-outline text-sm"
+              >
+                Ver historial completo
+              </button>
             )}
           </div>
         ) : (
           <div className="space-y-6">
-            {Object.entries(grouped).map(([division, encounters]) => (
-              <DivisionTable key={division} division={division} encounters={encounters} />
-            ))}
+            {Object.entries(grouped)
+              .sort(([divisionA], [divisionB]) =>
+                divisionA.localeCompare(divisionB),
+              )
+              .map(([division, encounters]) => (
+                <DivisionTable
+                  key={division}
+                  division={division}
+                  encounters={encounters}
+                />
+              ))}
           </div>
         )}
       </div>
 
       <Footer />
     </div>
-  )
+  );
 }
