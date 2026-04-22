@@ -23,6 +23,7 @@ require_once __DIR__ . '/controllers/TeamController.php';
 require_once __DIR__ . '/controllers/PlayerController.php';
 require_once __DIR__ . '/controllers/EventController.php';
 require_once __DIR__ . '/controllers/UploadController.php';
+require_once __DIR__ . '/controllers/EncounterController.php';
 
 $uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $uri    = rtrim(preg_replace('#^/api#', '', $uri), '/');
@@ -92,6 +93,17 @@ try {
             if ($method === 'POST'   && !$id)  { EventController::store();        break; }
             if ($method === 'PUT'    && $id)   { EventController::update($id);    break; }
             if ($method === 'DELETE' && $id)   { EventController::destroy($id);   break; }
+            error('Ruta no encontrada', 404);
+            break;
+
+        // --- Encounters ---
+        case 'encounters':
+            $action2 = $segments[1] ?? '';
+            if ($method === 'GET'    && !$id)           { EncounterController::index();        break; }
+            if ($method === 'POST'   && $action2 === 'import') { EncounterController::importCsv(); break; }
+            if ($method === 'POST'   && !$id)           { EncounterController::store();        break; }
+            if ($method === 'PUT'    && $id)            { EncounterController::update($id);    break; }
+            if ($method === 'DELETE' && $id)            { EncounterController::destroy($id);   break; }
             error('Ruta no encontrada', 404);
             break;
 

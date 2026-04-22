@@ -267,3 +267,12 @@ body {
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--brand), transparent);
 }
+
+.card-custom{
+width: 20rem !important;
+height: 20rem !important;
+}
+.card-custom-img{
+width: 20rem !important;
+height: 21rem !important;
+}

@@ -1,0 +1,206 @@
+<?php
+
+class EncounterController {
+
+    public static function index(): void {
+        $db     = Database::getConnection();
+        $where  = [];
+        $params = [];
+
+        $week = $_GET['week'] ?? 'current';
+        if ($week === 'current') {
+            $monday = date('Y-m-d', strtotime('monday this week'));
+            $sunday = date('Y-m-d', strtotime('sunday this week'));
+            $where[] = 'e.game_date BETWEEN ? AND ?';
+            $params[] = $monday . ' 00:00:00';
+            $params[] = $sunday . ' 23:59:59';
+        }
+
+        if (!empty($_GET['date_from'])) {
+            $where[] = 'e.game_date >= ?';
+            $params[] = $_GET['date_from'] . ' 00:00:00';
+        }
+        if (!empty($_GET['date_to'])) {
+            $where[] = 'e.game_date <= ?';
+            $params[] = $_GET['date_to'] . ' 23:59:59';
+        }
+
+        if (!empty($_GET['search'])) {
+            $s = '%' . $_GET['search'] . '%';
+            $where[] = '(ht.name LIKE ? OR at.name LIKE ? OR e.home_team_name LIKE ? OR e.away_team_name LIKE ?)';
+            $params[] = $s; $params[] = $s; $params[] = $s; $params[] = $s;
+        }
+
+        if (!empty($_GET['division'])) {
+            $where[] = 'e.division = ?';
+            $params[] = $_GET['division'];
+        }
+
+        if (!empty($_GET['status'])) {
+            $where[] = 'e.status = ?';
+            $params[] = $_GET['status'];
+        }
+
+        $whereSQL = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $sql = "SELECT e.*,
+                    ht.name AS home_name, ht.logo AS home_logo, ht.primary_color AS home_color,
+                    at.name AS away_name, at.logo AS away_logo, at.primary_color AS away_color
+                FROM encounters e
+                LEFT JOIN teams ht ON e.home_team_id = ht.id
+                LEFT JOIN teams at ON e.away_team_id = at.id
+                $whereSQL
+                ORDER BY e.game_date ASC";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll();
+
+        // Resolve display names without foreach-by-reference to avoid PHP reference bug
+        $rows = array_map(function ($r) {
+            $r['home_display'] = $r['home_name'] ?? $r['home_team_name'] ?? 'TBD';
+            $r['away_display'] = $r['away_name'] ?? $r['away_team_name'] ?? 'TBD';
+            return $r;
+        }, $rows);
+
+        // Group by division
+        $grouped = [];
+        foreach ($rows as $r) {
+            $div = $r['division'] ?: 'Sin División';
+            $grouped[$div][] = $r;
+        }
+
+        success(['grouped' => $grouped, 'total' => count($rows)]);
+    }
+
+    public static function store(): void {
+        requireAuth();
+        $body = getBody();
+        if (empty($body['game_date'])) error('La fecha del juego es requerida', 422);
+
+        $db   = Database::getConnection();
+        $stmt = $db->prepare(
+            'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, field, field_map_url, game_date, home_score, away_score, status, notes)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
+        );
+        $stmt->execute([
+            $body['home_team_id'] ?? null,
+            $body['away_team_id'] ?? null,
+            $body['home_team_name'] ?? null,
+            $body['away_team_name'] ?? null,
+            $body['division']      ?? null,
+            $body['field']         ?? null,
+            $body['field_map_url'] ?? null,
+            $body['game_date'],
+            isset($body['home_score']) && $body['home_score'] !== '' ? (int)$body['home_score'] : null,
+            isset($body['away_score']) && $body['away_score'] !== '' ? (int)$body['away_score'] : null,
+            $body['status']        ?? 'scheduled',
+            $body['notes']         ?? null,
+        ]);
+        success(['id' => $db->lastInsertId()], 'Encuentro creado', 201);
+    }
+
+    public static function update(int $id): void {
+        requireAuth();
+        $body = getBody();
+        $db   = Database::getConnection();
+
+        $allowed = ['home_team_id','away_team_id','home_team_name','away_team_name','division','field','field_map_url','game_date','status','notes'];
+        $fields  = [];
+        $params  = [];
+
+        foreach ($allowed as $f) {
+            if (array_key_exists($f, $body)) {
+                $fields[] = "$f = ?";
+                $params[] = $body[$f];
+            }
+        }
+
+        if (array_key_exists('home_score', $body)) {
+            $fields[] = 'home_score = ?';
+            $params[] = ($body['home_score'] !== '' && $body['home_score'] !== null) ? (int)$body['home_score'] : null;
+        }
+        if (array_key_exists('away_score', $body)) {
+            $fields[] = 'away_score = ?';
+            $params[] = ($body['away_score'] !== '' && $body['away_score'] !== null) ? (int)$body['away_score'] : null;
+        }
+
+        if (empty($fields)) error('Sin campos para actualizar', 422);
+        $params[] = $id;
+        $db->prepare('UPDATE encounters SET ' . implode(', ', $fields) . ' WHERE id = ?')->execute($params);
+        success(null, 'Encuentro actualizado');
+    }
+
+    public static function destroy(int $id): void {
+        requireAuth();
+        $db   = Database::getConnection();
+        $stmt = $db->prepare('DELETE FROM encounters WHERE id = ?');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() === 0) error('Encuentro no encontrado', 404);
+        success(null, 'Encuentro eliminado');
+    }
+
+    public static function importCsv(): void {
+        requireAuth();
+        if (empty($_FILES['csv'])) error('No se envió archivo CSV', 422);
+
+        $file = $_FILES['csv']['tmp_name'];
+        if (!is_readable($file)) error('No se pudo leer el archivo', 500);
+
+        $handle = fopen($file, 'r');
+        $header = fgetcsv($handle);
+        if (!$header) error('CSV vacío o sin encabezados', 422);
+
+        $header = array_map(fn($h) => strtolower(trim(str_replace([' ','-'], '_', $h))), $header);
+
+        $db       = Database::getConnection();
+        $inserted = 0;
+        $errors   = [];
+
+        $teamsStmt = $db->query('SELECT id, name FROM teams');
+        $teamMap   = [];
+        foreach ($teamsStmt->fetchAll() as $t) {
+            $teamMap[strtolower($t['name'])] = $t['id'];
+        }
+
+        $row = 1;
+        while (($data = fgetcsv($handle)) !== false) {
+            $row++;
+            if (count($data) < 3) { $errors[] = "Fila $row: datos insuficientes"; continue; }
+
+            $record = array_combine($header, array_pad($data, count($header), ''));
+            if (!$record) { $errors[] = "Fila $row: columnas no coinciden"; continue; }
+
+            $gameDate = trim($record['game_date'] ?? $record['fecha'] ?? '');
+            if (!$gameDate) { $errors[] = "Fila $row: sin fecha"; continue; }
+
+            $homeName = trim($record['home_team'] ?? $record['equipo_local'] ?? '');
+            $awayName = trim($record['away_team'] ?? $record['equipo_visitante'] ?? '');
+            $homeId   = $teamMap[strtolower($homeName)] ?? null;
+            $awayId   = $teamMap[strtolower($awayName)] ?? null;
+
+            try {
+                $db->prepare(
+                    'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, field, field_map_url, game_date, status)
+                     VALUES (?,?,?,?,?,?,?,?,?)'
+                )->execute([
+                    $homeId,
+                    $awayId,
+                    $homeName ?: null,
+                    $awayName ?: null,
+                    trim($record['division'] ?? ''),
+                    trim($record['field'] ?? $record['campo'] ?? ''),
+                    trim($record['field_map_url'] ?? $record['url_mapa'] ?? '') ?: null,
+                    $gameDate,
+                    'scheduled',
+                ]);
+                $inserted++;
+            } catch (Exception $e) {
+                $errors[] = "Fila $row: " . $e->getMessage();
+            }
+        }
+        fclose($handle);
+
+        success(['inserted' => $inserted, 'errors' => $errors], "$inserted encuentros importados");
+    }
+}

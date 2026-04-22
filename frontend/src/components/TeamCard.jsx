@@ -45,6 +45,18 @@ export default function TeamCard({ team, index = 0 }) {
             style={{ background: `radial-gradient(ellipse at top right, ${team.primary_color}, transparent 70%)` }}
           />
 
+          {/* Logo watermark */}
+          {team.logo && (
+            <div className="absolute card-custom bottom-0 right-0 w-32 h-32 pointer-events-none select-none overflow-hidden rounded-br-2xl">
+              <img
+                src={team.logo}
+                alt=""
+                className="absolute card-custom-img bottom-[-8px] right-[-8px] w-36 h-36 object-contain opacity-[0.07] group-hover:opacity-[0.13] transition-opacity duration-500"
+                style={{ filter: 'grayscale(1)' }}
+              />
+            </div>
+          )}
+
           <div className="relative p-6">
             {/* Logo / Initial */}
             <div className="w-16 h-16 rounded-2xl mb-4 flex items-center justify-center text-2xl font-display"

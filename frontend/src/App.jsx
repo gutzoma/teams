@@ -6,15 +6,17 @@ import Home       from './pages/Home'
 import News       from './pages/News'
 import NewsDetail from './pages/NewsDetail'
 import Teams      from './pages/Teams'
-import TeamDetail from './pages/TeamDetail'
-import Login      from './admin/Login'
+import TeamDetail   from './pages/TeamDetail'
+import Encuentros   from './pages/Encuentros'
+import Login        from './admin/Login'
 import Dashboard  from './admin/Dashboard'
 import NewsManager   from './admin/NewsManager'
 import BannerManager from './admin/BannerManager'
 import TeamManager   from './admin/TeamManager'
 import PlayerManager from './admin/PlayerManager'
-import EventManager  from './admin/EventManager'
-import AdminLayout   from './admin/AdminLayout'
+import EventManager       from './admin/EventManager'
+import EncounterManager   from './admin/EncounterManager'
+import AdminLayout        from './admin/AdminLayout'
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem('sb_token')
@@ -82,8 +84,9 @@ export default function App() {
         <Route path="/"           element={<Home />} />
         <Route path="/noticias"   element={<News />} />
         <Route path="/noticias/:slug" element={<NewsDetail />} />
-        <Route path="/equipos"    element={<Teams />} />
+        <Route path="/equipos"       element={<Teams />} />
         <Route path="/equipos/:id"   element={<TeamDetail />} />
+        <Route path="/encuentros"    element={<Encuentros />} />
 
         {/* Admin */}
         <Route path="/admin/login" element={<Login />} />
@@ -94,6 +97,7 @@ export default function App() {
           <Route path="equipos"       element={<TeamManager />} />
           <Route path="jugadores"     element={<PlayerManager />} />
           <Route path="eventos"       element={<EventManager />} />
+          <Route path="encuentros"    element={<EncounterManager />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

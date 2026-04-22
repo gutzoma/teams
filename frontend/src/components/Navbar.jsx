@@ -4,9 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, ChevronDown } from 'lucide-react'
 
 const navLinks = [
-  { label: 'Inicio',    href: '/' },
-  { label: 'Noticias',  href: '/noticias' },
-  { label: 'Equipos',   href: '/equipos' },
+  { label: 'Inicio',      href: '/' },
+  { label: 'Noticias',    href: '/noticias' },
+  { label: 'Equipos',     href: '/equipos' },
+  { label: 'Encuentros',  href: '/encuentros' },
 ]
 
 export default function Navbar() {
