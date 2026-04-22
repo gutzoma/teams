@@ -14,6 +14,7 @@ function addColumnIfMissing(PDO $pdo, string $table, string $column, string $def
 }
 
 addColumnIfMissing($pdo, 'teams',   'featured',   'TINYINT(1) DEFAULT 0');
+addColumnIfMissing($pdo, 'teams',   'live_url',   'VARCHAR(500) DEFAULT NULL');
 addColumnIfMissing($pdo, 'players', 'photo_card',  'VARCHAR(500) DEFAULT NULL');
 addColumnIfMissing($pdo, 'players', 'ranking',     'TINYINT UNSIGNED DEFAULT 0');
 addColumnIfMissing($pdo, 'players', 'nickname',    'VARCHAR(100) DEFAULT NULL');
@@ -40,6 +41,29 @@ echo "Ensured encounters table.\n";
 
 addColumnIfMissing($pdo, 'encounters', 'season',       'VARCHAR(20) DEFAULT NULL AFTER division');
 addColumnIfMissing($pdo, 'encounters', 'field_map_url', 'VARCHAR(500) DEFAULT NULL AFTER field');
+
+// Allow advertisements.team_id to be NULL (global ads)
+try {
+    $pdo->exec("ALTER TABLE advertisements MODIFY COLUMN team_id INT DEFAULT NULL");
+    echo "Made advertisements.team_id nullable.\n";
+} catch (Exception $e) {
+    echo "advertisements.team_id: " . $e->getMessage() . "\n";
+}
+
+// Advertisements table
+$pdo->exec("CREATE TABLE IF NOT EXISTS `advertisements` (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    team_id      INT NOT NULL,
+    type         ENUM('popup','banner') NOT NULL DEFAULT 'banner',
+    text         VARCHAR(1000) DEFAULT NULL,
+    image        VARCHAR(500) DEFAULT NULL,
+    image_mobile VARCHAR(500) DEFAULT NULL,
+    link         VARCHAR(500) DEFAULT NULL,
+    active       TINYINT(1) DEFAULT 1,
+    sort_order   INT DEFAULT 0,
+    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+echo "Ensured advertisements table.\n";
 
 // Regenerate slugs for all teams (keeps slugs fresh when names change)
 $teamsWithoutSlug = $pdo->query("SELECT id, name FROM teams")->fetchAll(PDO::FETCH_ASSOC);

@@ -104,7 +104,7 @@ class TeamController {
 
         $fields = [];
         $params = [];
-        $allowed = ['name', 'city', 'country', 'league', 'division', 'founded_year', 'description', 'logo', 'primary_color', 'secondary_color', 'championships', 'featured'];
+        $allowed = ['name', 'city', 'country', 'league', 'division', 'founded_year', 'description', 'logo', 'primary_color', 'secondary_color', 'championships', 'featured', 'live_url'];
         foreach ($allowed as $f) {
             if (array_key_exists($f, $body)) { $fields[] = "{$f} = ?"; $params[] = $body[$f]; }
         }

@@ -73,6 +73,12 @@ export const importEncounterCsv = (file)  => {
   return api.post('/encounters/import', form, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
 
+// Advertisements
+export const getAdvertisements    = (params) => api.get('/advertisements', { params })
+export const createAdvertisement  = (data)   => api.post('/advertisements', data)
+export const updateAdvertisement  = (id, d)  => api.put(`/advertisements/${id}`, d)
+export const deleteAdvertisement  = (id)     => api.delete(`/advertisements/${id}`)
+
 // Upload
 export const uploadFile = (file) => {
   const form = new FormData()

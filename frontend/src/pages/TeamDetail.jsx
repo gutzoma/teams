@@ -2,10 +2,10 @@ import { useState, useRef, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation, Calendar, Clock, CheckCircle, AlertTriangle, Share2, Copy, Check } from 'lucide-react'
+import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation, Calendar, Clock, CheckCircle, AlertTriangle, Share2, Copy, Check, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { getTeam, getEncounters } from '../api/api'
+import { getTeam, getEncounters, getAdvertisements } from '../api/api'
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
@@ -522,11 +522,169 @@ function SeasonGameRow({ enc, teamId, index }) {
   )
 }
 
+/* ─── banner carousel ────────────────────────────────────── */
+
+function BannerCarousel({ banners }) {
+  const [idx, setIdx] = useState(0)
+  const n = banners.length
+
+  useEffect(() => {
+    if (n <= 1) return
+    const timer = setInterval(() => setIdx(i => (i + 1) % n), 5000)
+    return () => clearInterval(timer)
+  }, [n])
+
+  const banner = banners[idx]
+
+  return (
+    <div className="relative mb-8">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={idx}
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -24 }}
+          transition={{ duration: 0.35 }}
+          className="relative h-44 md:h-60 w-full overflow-hidden rounded-2xl border border-white/8"
+        >
+          {/* Desktop image */}
+          {banner.image && (
+            <img
+              src={banner.image}
+              alt={banner.text ?? ''}
+              className={`absolute inset-0 w-full h-full object-cover ${banner.image_mobile ? 'hidden md:block' : 'block'}`}
+            />
+          )}
+          {/* Mobile image */}
+          {banner.image_mobile && (
+            <img
+              src={banner.image_mobile}
+              alt={banner.text ?? ''}
+              className="absolute inset-0 w-full h-full object-cover md:hidden"
+            />
+          )}
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
+
+          {/* Bottom content */}
+          {(banner.text || banner.link) && (
+            <div className="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between gap-4">
+              {banner.text && (
+                <p className="text-white font-semibold text-sm md:text-base drop-shadow flex-1">{banner.text}</p>
+              )}
+              {banner.link && (
+                <a
+                  href={banner.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 backdrop-blur-sm text-white text-xs font-medium hover:bg-white/30 transition-colors"
+                >
+                  Ver más <ExternalLink size={11} />
+                </a>
+              )}
+            </div>
+          )}
+
+          {/* Clickable overlay when only link, no text */}
+          {banner.link && !banner.text && (
+            <a href={banner.link} target="_blank" rel="noopener noreferrer" className="absolute inset-0" aria-label="Ver más" />
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Nav buttons */}
+      {n > 1 && (
+        <>
+          <button
+            onClick={() => setIdx(i => (i - 1 + n) % n)}
+            className="absolute left-3 top-1/2 -translate-y-5 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/70 transition-colors z-10"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <button
+            onClick={() => setIdx(i => (i + 1) % n)}
+            className="absolute right-3 top-1/2 -translate-y-5 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/70 transition-colors z-10"
+          >
+            <ChevronRight size={16} />
+          </button>
+
+          {/* Dots */}
+          <div className="flex gap-1.5 justify-center mt-2.5">
+            {banners.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setIdx(i)}
+                className={`rounded-full transition-all duration-300 ${i === idx ? 'w-5 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/30 hover:bg-white/50'}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+/* ─── team popup ─────────────────────────────────────────── */
+
+function TeamPopup({ popup, onClose }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-6"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.78, opacity: 0, y: 40 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.82, opacity: 0, y: 20 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+        onClick={e => e.stopPropagation()}
+        className="relative max-w-sm w-full rounded-2xl overflow-hidden bg-[#09111f] border border-white/10 shadow-2xl"
+      >
+        {/* Close */}
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+        >
+          <X size={15} />
+        </button>
+
+        {/* Image */}
+        {popup.image && (
+          <img src={popup.image} alt={popup.text ?? 'Publicidad'} className="w-full aspect-video object-cover" />
+        )}
+
+        {/* Body */}
+        {(popup.text || popup.link) && (
+          <div className="p-5">
+            {popup.text && <p className="text-white/90 text-sm leading-relaxed mb-4">{popup.text}</p>}
+            {popup.link && (
+              <a
+                href={popup.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium transition-colors"
+              >
+                Ver más <ExternalLink size={13} />
+              </a>
+            )}
+          </div>
+        )}
+
+        <p className="text-center text-white/25 text-xs pb-3">Toca fuera para cerrar</p>
+      </motion.div>
+    </motion.div>
+  )
+}
+
 /* ─── main page ──────────────────────────────────────────── */
 
 export default function TeamDetail() {
   const { slug } = useParams()
   const [selectedPlayer, setSelectedPlayer] = useState(null)
+  const [showPopup, setShowPopup] = useState(false)
 
   const { data, isLoading } = useQuery({
     queryKey: ['team-detail', slug],
@@ -550,6 +708,26 @@ export default function TeamDetail() {
     queryFn:  () => getEncounters({ week: 'all', team_id: teamId, season: currentSeason }),
     enabled:  !!teamId,
   })
+
+  // Advertisements (banners + popup) for this team — includes global ads (team_id IS NULL)
+  const { data: adsData } = useQuery({
+    queryKey: ['team-ads', teamId],
+    queryFn:  () => getAdvertisements({ team_id: teamId, include_global: 1 }),
+    enabled:  !!teamId,
+  })
+  const ads     = adsData?.data ?? []
+  const banners = ads.filter(a => a.type === 'banner').sort((a, b) => a.sort_order - b.sort_order)
+  const popup   = ads.find(a => a.type === 'popup') ?? null
+
+  // Show popup once per session per team
+  useEffect(() => {
+    if (!popup || !teamId) return
+    const key = `popup-shown-${teamId}`
+    if (!sessionStorage.getItem(key)) {
+      setShowPopup(true)
+      sessionStorage.setItem(key, '1')
+    }
+  }, [popup, teamId])
 
   const weekEncounters   = Object.values(weekData?.data?.grouped   ?? {}).flat()
   const seasonEncounters = Object.values(seasonData?.data?.grouped ?? {}).flat()
@@ -603,6 +781,26 @@ export default function TeamDetail() {
                   <span className="flex items-center gap-1 text-amber-400"><Trophy size={14} /> {team.championships} títulos</span>
                 )}
               </div>
+
+              {/* LIVE badge */}
+              {team.live_url && (
+                <motion.a
+                  href={team.live_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="mt-4 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border border-red-500/50 bg-red-500/10 text-red-400 font-bold text-sm hover:bg-red-500/20 transition-colors"
+                >
+                  <motion.span
+                    animate={{ opacity: [1, 0.15, 1] }}
+                    transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+                    className="w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0"
+                  />
+                  EN VIVO
+                  <ExternalLink size={13} className="opacity-70" />
+                </motion.a>
+              )}
             </div>
           </div>
         </div>
@@ -610,6 +808,10 @@ export default function TeamDetail() {
 
       {/* ── Content ── */}
       <div className="max-w-7xl mx-auto px-6 pb-24">
+
+        {/* Banner carousel */}
+        {banners.length > 0 && <BannerCarousel banners={banners} />}
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
           {/* ── Left column ── */}
@@ -702,6 +904,12 @@ export default function TeamDetail() {
       <AnimatePresence>
         {selectedPlayer && (
           <BaseballCardModal player={selectedPlayer} teamColor={color} onClose={() => setSelectedPlayer(null)} />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showPopup && popup && (
+          <TeamPopup popup={popup} onClose={() => setShowPopup(false)} />
         )}
       </AnimatePresence>
 

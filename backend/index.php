@@ -24,6 +24,7 @@ require_once __DIR__ . '/controllers/PlayerController.php';
 require_once __DIR__ . '/controllers/EventController.php';
 require_once __DIR__ . '/controllers/UploadController.php';
 require_once __DIR__ . '/controllers/EncounterController.php';
+require_once __DIR__ . '/controllers/AdvertisementController.php';
 
 $uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $uri    = rtrim(preg_replace('#^/api#', '', $uri), '/');
@@ -106,6 +107,15 @@ try {
             if ($method === 'POST'   && !$id)           { EncounterController::store();        break; }
             if ($method === 'PUT'    && $id)            { EncounterController::update($id);    break; }
             if ($method === 'DELETE' && $id)            { EncounterController::destroy($id);   break; }
+            error('Ruta no encontrada', 404);
+            break;
+
+        // --- Advertisements ---
+        case 'advertisements':
+            if ($method === 'GET'    && !$id)  { AdvertisementController::index();       break; }
+            if ($method === 'POST'   && !$id)  { AdvertisementController::store();       break; }
+            if ($method === 'PUT'    && $id)   { AdvertisementController::update($id);   break; }
+            if ($method === 'DELETE' && $id)   { AdvertisementController::destroy($id);  break; }
             error('Ruta no encontrada', 404);
             break;
 

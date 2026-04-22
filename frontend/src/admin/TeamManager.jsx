@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Pencil, Trash2, X, Upload, MapPin, Star, Link2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Upload, MapPin, Star, Link2, Radio } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getTeams, createTeam, updateTeam, deleteTeam, uploadFile } from '../api/api'
 
@@ -29,6 +29,7 @@ function TeamForm({ item, onClose }) {
       secondary_color: item?.secondary_color ?? '#FFFFFF',
       championships:   item?.championships   ?? 0,
       featured:        item?.featured        ?? 0,
+      live_url:        item?.live_url        ?? '',
       // Venue
       venue_name:     venue?.name         ?? '',
       venue_city:     venue?.city         ?? '',
@@ -61,6 +62,7 @@ function TeamForm({ item, onClose }) {
         secondary_color: d.secondary_color,
         championships:   parseInt(d.championships ?? 0),
         featured:        d.featured ? 1 : 0,
+        live_url:        d.live_url || null,
         venue: d.venue_name ? {
           name:        d.venue_name,
           city:        d.venue_city,
@@ -201,6 +203,21 @@ function TeamForm({ item, onClose }) {
                   </label>
                 </div>
                 {logoUrl && <img src={logoUrl} className="mt-2 h-16 object-contain" alt="logo" />}
+              </div>
+
+              <div>
+                <label className="form-label flex items-center gap-2">
+                  <Radio size={14} className="text-red-400" /> URL de Transmisión en Vivo (LIVE)
+                </label>
+                <input
+                  type="url"
+                  className="form-input"
+                  placeholder="https://youtube.com/live/... o cualquier URL de streaming"
+                  {...register('live_url')}
+                />
+                <p className="text-white/30 text-xs mt-1">
+                  Si hay transmisión activa, aparece un botón LIVE pulsante en la página del equipo
+                </p>
               </div>
             </>
           )}
@@ -351,6 +368,12 @@ export default function TeamManager() {
                     <p className="font-semibold text-white truncate">{team.name}</p>
                     {team.featured == 1 && (
                       <Star size={12} className="text-amber-400 fill-amber-400 flex-shrink-0" />
+                    )}
+                    {team.live_url && (
+                      <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[10px] font-bold flex-shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block animate-pulse" />
+                        LIVE
+                      </span>
                     )}
                   </div>
                   <p className="text-sm text-white/40 flex items-center gap-1">

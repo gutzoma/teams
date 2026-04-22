@@ -15,8 +15,9 @@ import BannerManager from './admin/BannerManager'
 import TeamManager   from './admin/TeamManager'
 import PlayerManager from './admin/PlayerManager'
 import EventManager       from './admin/EventManager'
-import EncounterManager   from './admin/EncounterManager'
-import AdminLayout        from './admin/AdminLayout'
+import EncounterManager       from './admin/EncounterManager'
+import AdvertisementManager   from './admin/AdvertisementManager'
+import AdminLayout            from './admin/AdminLayout'
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem('sb_token')
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="jugadores"     element={<PlayerManager />} />
           <Route path="eventos"       element={<EventManager />} />
           <Route path="encuentros"    element={<EncounterManager />} />
+          <Route path="publicidad"    element={<AdvertisementManager />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
