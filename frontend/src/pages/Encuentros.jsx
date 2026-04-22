@@ -329,8 +329,9 @@ export default function Encuentros() {
             <div className="flex-1 min-w-[200px] relative">
               <Search
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-white-custom pointer-events-none"
               />
+              <label className="block text-white/40 text-xs mb-1">Busqueda</label>
               <input
                 type="text"
                 value={search}
