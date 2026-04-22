@@ -131,7 +131,7 @@ export default function Home() {
         {/* Hero text */}
         <div ref={titleRef} className="relative z-10 text-center px-6 max-w-5xl">
           <div className="overflow-hidden mb-2">
-            <p className="section-sub text-brand-400 mb-4">⚾ Temporada 2025</p>
+            <p className="section-sub text-brand-400 mb-4">⚾ Temporada 2026</p>
           </div>
           <div className="overflow-hidden">
             <h1 className="font-display text-[clamp(3rem,12vw,9rem)] leading-none tracking-wider text-white
@@ -224,10 +224,10 @@ export default function Home() {
 
         <div className="max-w-4xl mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
-            <AnimatedCounter end={100}    label="Equipos Zumpango"         suffix="+" />
+            <AnimatedCounter end={100}    label="Equipos Zumpango" suffix="+" />
             <AnimatedCounter end={1000}   label="Juegos por Temporada" />
-            {/* <AnimatedCounter end={27}    label="Series Mundiales NYY" /> 
-            <AnimatedCounter end={2025}  label="Temporada Actual" />*/}
+            {/* <AnimatedCounter end={27}    label="Series Mundiales NYY" /> */}
+            <AnimatedCounter end={2026}  label="Temporada Actual" />
           </div>
         </div>
       </section>

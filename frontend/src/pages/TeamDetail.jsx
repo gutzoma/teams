@@ -294,6 +294,9 @@ function WeekGameBanner({ enc, teamId, teamColor }) {
   const date     = new Date(enc.game_date)
   const Icon     = STATUS_ICONS[enc.status]
 
+  const rivalXLogo = isHome ? enc.home_logo   : enc.away_logo
+  const rivalXName = isHome ? enc.home_name : enc.away_name
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -16 }}
@@ -329,10 +332,12 @@ function WeekGameBanner({ enc, teamId, teamColor }) {
           <div className="text-center">
             <p className="text-white/30 text-xs mb-2">{isHome ? 'LOCAL' : 'VISITANTE'}</p>
             <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-2" style={{ background: `${teamColor}30`, border: `2px solid ${teamColor}60` }}>
-              <span className="text-2xl font-display" style={{ color: teamColor }}>
-                ⚾</span>
+              {rivalXLogo
+                ? <img src={rivalXLogo} className="w-10 h-10 object-contain" alt={rivalXName} />
+                : <span className="text-2xl">⚾</span>
+              }
             </div>
-            <p className="text-white font-bold text-sm">TU EQUIPO</p>
+            <p className="text-white font-bold text-sm">{rivalXName}</p>
             {hasScore && (
               <p className={`font-display text-4xl mt-1 ${won ? 'text-white' : 'text-white/40'}`}>{myScore}</p>
             )}
