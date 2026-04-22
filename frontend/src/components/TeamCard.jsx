@@ -31,7 +31,7 @@ export default function TeamCard({ team, index = 0 }) {
       style={{ transition: 'transform 0.15s ease' }}
       className="group"
     >
-      <Link to={`/equipos/${team.slug ?? team.id}`}>
+      <Link to={`/${team.slug ?? team.id}`}>
         <div className="relative glass-card overflow-hidden h-full">
           {/* Color accent top */}
           <div

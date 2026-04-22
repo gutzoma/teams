@@ -34,12 +34,12 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center
-                          group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-brand-600/40">
-            <span className="text-white text-xl">⚾</span>
-          </div>
-          <span className="font-display text-2xl tracking-widest gradient-text">SOLOBEIS</span>
+        <Link to="/" className="flex items-center group">
+          <img
+            src="/logo.png"
+            alt="SoloBeis"
+            className="h-16 w-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-lg"
+          />
         </Link>
 
         {/* Desktop nav */}
@@ -89,12 +89,6 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ))}
-              <Link
-                to="/admin"
-                className="mt-2 px-4 py-3 rounded-lg text-center text-white bg-brand-600 hover:bg-brand-500 transition-colors font-semibold"
-              >
-                Admin
-              </Link>
             </div>
           </motion.div>
         )}

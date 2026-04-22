@@ -63,7 +63,7 @@ function TeamDisplay({ logo, name, color, won, slug }) {
 
   if (slug) {
     return (
-      <Link to={`/equipos/${slug}`} className="group" onClick={e => e.stopPropagation()}>
+      <Link to={`/${slug}`} className="group" onClick={e => e.stopPropagation()}>
         {inner}
       </Link>
     )

@@ -46,7 +46,7 @@ export default function App() {
         <Route path="/noticias"   element={<News />} />
         <Route path="/noticias/:slug" element={<NewsDetail />} />
         <Route path="/equipos"       element={<Teams />} />
-        <Route path="/equipos/:slug" element={<TeamDetail />} />
+        <Route path="/:slug" element={<TeamDetail />} />
         <Route path="/encuentros"    element={<Encuentros />} />
 
         {/* Admin */}

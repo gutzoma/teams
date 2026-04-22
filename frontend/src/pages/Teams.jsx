@@ -92,7 +92,7 @@ export default function Teams() {
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar por nombre o ciudad..."
+              placeholder="Buscar por nombre o municipio..."
               className="form-input pl-11 pr-10 w-full"
             />
             {search && (
