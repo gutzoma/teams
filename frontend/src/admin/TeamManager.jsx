@@ -30,6 +30,9 @@ function TeamForm({ item, onClose }) {
       championships:   item?.championships   ?? 0,
       featured:        item?.featured        ?? 0,
       live_url:        item?.live_url        ?? '',
+      manager:         item?.manager         ?? '',
+      phone1:          item?.phone1          ?? '',
+      phone2:          item?.phone2          ?? '',
       // Venue
       venue_name:     venue?.name         ?? '',
       venue_city:     venue?.city         ?? '',
@@ -63,6 +66,9 @@ function TeamForm({ item, onClose }) {
         championships:   parseInt(d.championships ?? 0),
         featured:        d.featured ? 1 : 0,
         live_url:        d.live_url || null,
+        manager:         d.manager || null,
+        phone1:          d.phone1 || null,
+        phone2:          d.phone2 || null,
         venue: d.venue_name ? {
           name:        d.venue_name,
           city:        d.venue_city,
@@ -218,6 +224,27 @@ function TeamForm({ item, onClose }) {
                 <p className="text-white/30 text-xs mt-1">
                   Si hay transmisión activa, aparece un botón LIVE pulsante en la página del equipo
                 </p>
+              </div>
+
+              {/* Datos internos — no se muestran en el frontend */}
+              <div className="pt-2 border-t border-white/10">
+                <p className="text-white/30 text-xs mb-3">Información interna (no visible en el sitio)</p>
+                <div className="space-y-3">
+                  <div>
+                    <label className="form-label">Gerente</label>
+                    <input type="text" className="form-input" placeholder="Nombre del gerente" {...register('manager')} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="form-label">Teléfono 1</label>
+                      <input type="tel" className="form-input" placeholder="+1 809 000 0000" {...register('phone1')} />
+                    </div>
+                    <div>
+                      <label className="form-label">Teléfono 2</label>
+                      <input type="tel" className="form-input" placeholder="+1 809 000 0000" {...register('phone2')} />
+                    </div>
+                  </div>
+                </div>
               </div>
             </>
           )}

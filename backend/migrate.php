@@ -18,6 +18,10 @@ addColumnIfMissing($pdo, 'teams',   'live_url',   'VARCHAR(500) DEFAULT NULL');
 addColumnIfMissing($pdo, 'players', 'photo_card',  'VARCHAR(500) DEFAULT NULL');
 addColumnIfMissing($pdo, 'players', 'ranking',     'TINYINT UNSIGNED DEFAULT 0');
 addColumnIfMissing($pdo, 'players', 'nickname',    'VARCHAR(100) DEFAULT NULL');
+addColumnIfMissing($pdo, 'players', 'phone',       'VARCHAR(30) DEFAULT NULL');
+addColumnIfMissing($pdo, 'teams',   'manager',     'VARCHAR(150) DEFAULT NULL');
+addColumnIfMissing($pdo, 'teams',   'phone1',      'VARCHAR(30) DEFAULT NULL');
+addColumnIfMissing($pdo, 'teams',   'phone2',      'VARCHAR(30) DEFAULT NULL');
 
 // Encounters table
 $pdo->exec("CREATE TABLE IF NOT EXISTS `encounters` (

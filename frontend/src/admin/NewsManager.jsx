@@ -58,7 +58,7 @@ function ContentEditor({ value, onChange }) {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={12}
-          className="w-full bg-white/3 px-4 py-3 text-white/80 text-sm font-mono
+          className="w-full bg-white/3 px-4 py-3 text-editor-custom text-sm font-mono
                      placeholder:text-white/20 focus:outline-none resize-y"
           placeholder="<p>Escribe el contenido en HTML...</p>"
         />

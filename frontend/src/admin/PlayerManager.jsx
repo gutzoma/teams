@@ -57,6 +57,7 @@ function PlayerForm({ item, onClose }) {
       photo:       item?.photo       ?? '',
       photo_card:  item?.photo_card  ?? '',
       ranking:     item?.ranking     ?? 0,
+      phone:       item?.phone       ?? '',
     },
   })
 
@@ -114,6 +115,12 @@ function PlayerForm({ item, onClose }) {
               <label className="form-label mt-3">Apodo / Nickname</label>
               <input type="text" className="form-input" placeholder='Ej: "El Toro", "Mookie"' {...register('nickname')} />
             </div>
+          </div>
+
+          {/* Teléfono — solo admin, no se muestra en el frontend */}
+          <div>
+            <label className="form-label">Teléfono <span className="text-white/30 text-xs font-normal">(uso interno)</span></label>
+            <input type="tel" className="form-input" placeholder="+1 809 000 0000" {...register('phone')} />
           </div>
 
           <div className="grid grid-cols-3 gap-4">
