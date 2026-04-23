@@ -292,8 +292,7 @@ export default function Encuentros() {
             transition={{ delay: 0.2 }}
             className="text-white/40 mt-4 text-lg max-w-xl"
           >
-            Juegos de la semana organizados por división. Resultados y
-            marcadores en tiempo real.
+            Juegos de la semana organizados por división y Resultados de juegos anteriores.
           </motion.p>
         </div>
       </div>

@@ -258,7 +258,7 @@ export default function Home() {
           <div className="flex items-end justify-between mb-10 gsap-reveal">
             <div>
               <p className="section-sub text-brand-400 mb-2">Agenda</p>
-              <h2 className="section-title">PRÓXIMOS JUEGOS</h2>
+              <h2 className="section-title">NO TE PIERDAS</h2>
             </div>
           </div>
           <div className="flex flex-col gap-4 max-w-3xl">

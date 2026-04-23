@@ -151,7 +151,7 @@ function BaseballCardModal({ player, teamColor, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-6"
+      className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <motion.div
@@ -161,7 +161,7 @@ function BaseballCardModal({ player, teamColor, onClose }) {
         transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         style={{ perspective: 1000 }}
         onClick={e => e.stopPropagation()}
-        className="relative w-64 select-none"
+        className="relative w-[88vw] sm:w-72 select-none"
       >
         <button onClick={onClose} className="absolute -top-3 -right-3 z-10 w-7 h-7 rounded-full bg-white/10 backdrop-blur flex items-center justify-center text-white hover:bg-white/20 transition-colors">
           <X size={14} />
@@ -174,35 +174,46 @@ function BaseballCardModal({ player, teamColor, onClose }) {
           style={{ background: `linear-gradient(135deg, ${teamColor}cc 0%, #0a0f1e 60%)`, border: `2px solid ${teamColor}60` }}
         >
           <div className="h-1.5 w-full" style={{ background: 'linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff)' }} />
-          <div className="relative h-52 overflow-hidden">
+
+          {/* Image ocupa todo, info superpuesta en el 20% inferior */}
+          <div className="relative aspect-[5/7] overflow-hidden">
             {player.photo_card ? (
-              <img src={player.photo_card} alt={player.name} className="w-full h-full object-cover object-top" />
+              <img src={player.photo_card} alt={player.name} className="absolute inset-0 w-full h-full object-cover object-top" />
             ) : player.photo ? (
-              <img src={player.photo} alt={player.name} className="w-full h-full object-cover object-top" />
+              <img src={player.photo} alt={player.name} className="absolute inset-0 w-full h-full object-cover object-top" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-6xl" style={{ background: `${teamColor}20` }}>⚾</div>
+              <div className="absolute inset-0 flex items-center justify-center text-8xl" style={{ background: `${teamColor}20` }}>⚾</div>
             )}
-            <div className="absolute top-3 left-3 w-10 h-10 rounded-xl flex items-center justify-center font-display text-xl text-white" style={{ background: `${teamColor}cc`, backdropFilter: 'blur(4px)' }}>
+
+            {/* Número arriba-izquierda */}
+            <div className="absolute top-3 left-3 z-10 w-10 h-10 rounded-xl flex items-center justify-center font-display text-xl text-white" style={{ background: `${teamColor}cc`, backdropFilter: 'blur(4px)' }}>
               {player.number ?? '#'}
             </div>
+
+            {/* Brillo */}
             <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none" />
-          </div>
-          <div className="p-4">
-            <p className="font-display text-xl text-white leading-tight">{player.name.toUpperCase()}</p>
-            {player.nickname && (
-              <p className="text-xs italic font-medium mb-0.5" style={{ color: `${teamColor}cc` }}>
-                "{player.nickname}"
-              </p>
-            )}
-            <p className="text-sm font-medium mb-2" style={{ color: teamColor }}>{player.position}</p>
-            {player.ranking > 0 && <div className="mb-3"><StarDisplay value={player.ranking} size={16} /></div>}
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              {player.nationality && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Nac.</p><p className="text-white font-medium truncate">{player.nationality}</p></div>}
-              {player.bat_side    && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Bat / Tiro</p><p className="text-white font-medium">{player.bat_side} / {player.throw_side}</p></div>}
-              {player.height      && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Altura</p><p className="text-white font-medium">{player.height}</p></div>}
-              {player.weight      && <div className="bg-white/5 rounded-lg p-2"><p className="text-white/40 mb-0.5">Peso</p><p className="text-white font-medium">{player.weight}</p></div>}
+
+            {/* Info overlay — cubre solo el 20% inferior de la imagen */}
+            <div className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-10 pb-3 px-4">
+              <p className="font-display text-lg text-white leading-tight truncate">{player.name.toUpperCase()}</p>
+              {player.nickname && (
+                <p className="text-[11px] italic font-medium truncate" style={{ color: `${teamColor}cc` }}>
+                  "{player.nickname}"
+                </p>
+              )}
+              <div className="flex items-center justify-between mt-0.5">
+                <p className="text-xs font-medium" style={{ color: teamColor }}>{player.position}</p>
+                {player.ranking > 0 && <StarDisplay value={player.ranking} size={12} />}
+              </div>
+              <div className="flex flex-wrap gap-x-2 mt-1">
+                {player.nationality && <span className="text-[10px] text-white/40">N:{player.nationality}</span>}
+                {player.bat_side && <span className="text-[10px] text-white/40">Bat:{player.bat_side}</span>}
+                {player.height && <span className="text-[10px] text-white/40">A:{player.height}m</span>}
+                {player.weight && <span className="text-[10px] text-white/40">P:{player.weight}kg</span>}
+              </div>
             </div>
           </div>
+
           <div className="h-1 w-full opacity-60" style={{ background: 'linear-gradient(90deg, #4d96ff, #c77dff, #ff6b6b)' }} />
         </motion.div>
         <p className="text-center text-white/30 text-xs mt-3">Haz clic fuera para cerrar</p>

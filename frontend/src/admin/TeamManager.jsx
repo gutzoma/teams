@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Pencil, Trash2, X, Upload, MapPin, Star, Link2, Radio } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, Upload, MapPin, Star, Link2, Radio, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getTeams, createTeam, updateTeam, deleteTeam, uploadFile } from '../api/api'
 
@@ -306,9 +306,15 @@ function TeamForm({ item, onClose }) {
 export default function TeamManager() {
   const qc = useQueryClient()
   const [form, setForm] = useState(null)
+  const [search, setSearch] = useState('')
 
   const { data, isLoading } = useQuery({ queryKey: ['admin-teams'], queryFn: getTeams })
-  const teams = data?.data ?? []
+  const allTeams = data?.data ?? []
+  const teams = search.trim()
+    ? allTeams.filter(t =>
+        `${t.name} ${t.city} ${t.country} ${t.league ?? ''}`.toLowerCase().includes(search.toLowerCase())
+      )
+    : allTeams
 
   const deleteMut = useMutation({
     mutationFn: deleteTeam,
@@ -328,11 +334,22 @@ export default function TeamManager() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-white">Equipos</h1>
         <button onClick={() => setForm('new')} className="btn-primary text-sm">
           <Plus size={16} /> Nuevo Equipo
         </button>
+      </div>
+
+      <div className="relative mb-6">
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+        <input
+          type="text"
+          placeholder="Buscar por nombre, ciudad, país o liga..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="form-input pl-9 w-full sm:max-w-sm"
+        />
       </div>
 
       {isLoading ? (
@@ -340,7 +357,9 @@ export default function TeamManager() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {teams.length === 0 ? (
-            <p className="text-white/30 col-span-3 text-center py-16">No hay equipos registrados</p>
+            <p className="text-white/30 col-span-3 text-center py-16">
+              {search.trim() ? `Sin resultados para "${search}"` : 'No hay equipos registrados'}
+            </p>
           ) : teams.map((team, i) => (
             <motion.div
               key={team.id}
