@@ -91,6 +91,12 @@ export const createAdvertisement  = (data)   => api.post('/advertisements', data
 export const updateAdvertisement  = (id, d)  => api.put(`/advertisements/${id}`, d)
 export const deleteAdvertisement  = (id)     => api.delete(`/advertisements/${id}`)
 
+// Gallery
+export const getGallery         = (teamId)  => api.get('/gallery', { params: { team_id: teamId } })
+export const createGalleryItem  = (data)    => api.post('/gallery', data)
+export const updateGalleryItem  = (id, d)   => api.put(`/gallery/${id}`, d)
+export const deleteGalleryItem  = (id)      => api.delete(`/gallery/${id}`)
+
 // Upload
 export const uploadFile = (file) => {
   const form = new FormData()

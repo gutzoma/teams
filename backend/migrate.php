@@ -24,6 +24,18 @@ addColumnIfMissing($pdo, 'teams',   'phone1',      'VARCHAR(30) DEFAULT NULL');
 addColumnIfMissing($pdo, 'teams',   'phone2',      'VARCHAR(30) DEFAULT NULL');
 addColumnIfMissing($pdo, 'teams',   'og_image',    'VARCHAR(500) DEFAULT NULL');
 
+// Team gallery
+$pdo->exec("CREATE TABLE IF NOT EXISTS `team_gallery` (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    team_id    INT NOT NULL,
+    image      VARCHAR(500) NOT NULL,
+    caption    VARCHAR(500) DEFAULT NULL,
+    sort_order INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_tg_team (team_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+echo "Ensured team_gallery table.\n";
+
 // Encounters table
 $pdo->exec("CREATE TABLE IF NOT EXISTS `encounters` (
     id             INT AUTO_INCREMENT PRIMARY KEY,

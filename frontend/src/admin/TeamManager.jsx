@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Pencil, Trash2, X, Upload, MapPin, Star, Link2, Radio, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { getTeams, createTeam, updateTeam, deleteTeam, uploadFile } from '../api/api'
+import { getTeams, createTeam, updateTeam, deleteTeam, uploadFile, getGallery, createGalleryItem, updateGalleryItem, deleteGalleryItem } from '../api/api'
 
 function TeamForm({ item, onClose }) {
   const qc = useQueryClient()
@@ -50,6 +50,46 @@ function TeamForm({ item, onClose }) {
   const logoUrl   = watch('logo')
   const venueImg  = watch('venue_image')
   const featured  = watch('featured')
+
+  // Gallery state (only used when editing an existing team)
+  const [newPhoto, setNewPhoto] = useState({ image: '', caption: '' })
+  const [uploadingGallery, setUploadingGallery] = useState(false)
+
+  const { data: galleryData, refetch: refetchGallery } = useQuery({
+    queryKey: ['admin-gallery', item?.id],
+    queryFn:  () => getGallery(item.id),
+    enabled:  !!item?.id,
+  })
+  const galleryItems = galleryData?.data ?? []
+
+  const addPhotoMut = useMutation({
+    mutationFn: (d) => createGalleryItem({ team_id: item.id, ...d }),
+    onSuccess: () => { refetchGallery(); setNewPhoto({ image: '', caption: '' }); toast.success('Foto agregada') },
+    onError: () => toast.error('Error al agregar'),
+  })
+
+  const deletePhotoMut = useMutation({
+    mutationFn: deleteGalleryItem,
+    onSuccess: () => { refetchGallery(); toast.success('Foto eliminada') },
+    onError: () => toast.error('Error al eliminar'),
+  })
+
+  const updateCaptionMut = useMutation({
+    mutationFn: ({ id, caption }) => updateGalleryItem(id, { caption }),
+    onSuccess: () => refetchGallery(),
+  })
+
+  const handleGalleryUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingGallery(true)
+    try {
+      const res = await uploadFile(file)
+      setNewPhoto(p => ({ ...p, image: res.data.url }))
+      toast.success('Imagen subida')
+    } catch { toast.error('Error al subir') }
+    finally { setUploadingGallery(false) }
+  }
 
   const mutation = useMutation({
     mutationFn: (d) => {
@@ -122,7 +162,7 @@ function TeamForm({ item, onClose }) {
 
         {/* Tabs */}
         <div className="flex gap-1 mb-6 bg-white/5 p-1 rounded-xl">
-          {[['team','Equipo'],['venue','Estadio']].map(([key, label]) => (
+          {[['team','Equipo'],['venue','Estadio'],['gallery','Galería']].map(([key, label]) => (
             <button
               key={key} type="button"
               onClick={() => setTab(key)}
@@ -339,12 +379,98 @@ function TeamForm({ item, onClose }) {
             </>
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="btn-outline">Cancelar</button>
-            <button type="submit" disabled={mutation.isPending} className="btn-primary disabled:opacity-50">
-              {mutation.isPending ? 'Guardando...' : (isEdit ? 'Actualizar' : 'Crear Equipo')}
-            </button>
-          </div>
+          {tab === 'gallery' && (
+            <>
+              {!isEdit ? (
+                <div className="text-center py-10 text-white/30">
+                  <p className="text-4xl mb-3">🖼</p>
+                  <p className="text-sm">Guarda el equipo primero para agregar fotos a la galería.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Existing items */}
+                  {galleryItems.length === 0 && (
+                    <p className="text-white/30 text-sm text-center py-6">Sin fotos en la galería aún.</p>
+                  )}
+                  <div className="grid grid-cols-2 gap-3">
+                    {galleryItems.map(g => (
+                      <div key={g.id} className="relative group rounded-xl overflow-hidden bg-white/5 border border-white/10">
+                        <img src={g.image} alt={g.caption ?? ''} className="w-full h-32 object-cover" />
+                        <div className="p-2">
+                          <input
+                            type="text"
+                            defaultValue={g.caption ?? ''}
+                            placeholder="Descripción..."
+                            className="form-input text-xs py-1"
+                            onBlur={e => {
+                              if (e.target.value !== (g.caption ?? '')) {
+                                updateCaptionMut.mutate({ id: g.id, caption: e.target.value })
+                              }
+                            }}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => { if(confirm('¿Eliminar foto?')) deletePhotoMut.mutate(g.id) }}
+                          className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/60 backdrop-blur flex items-center justify-center text-red-400 hover:bg-red-500/30 transition-colors"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Add new photo */}
+                  <div className="pt-3 border-t border-white/10">
+                    <p className="text-white/50 text-xs mb-3 font-medium">AGREGAR FOTO</p>
+                    <div className="flex gap-2 mb-2">
+                      <input
+                        type="text"
+                        value={newPhoto.image}
+                        onChange={e => setNewPhoto(p => ({ ...p, image: e.target.value }))}
+                        placeholder="URL de la imagen..."
+                        className="form-input flex-1"
+                      />
+                      <label className="btn-outline cursor-pointer flex-shrink-0 text-sm">
+                        {uploadingGallery ? '...' : <Upload size={14} />}
+                        <input type="file" accept="image/*" className="hidden" onChange={handleGalleryUpload} disabled={uploadingGallery} />
+                      </label>
+                    </div>
+                    {newPhoto.image && <img src={newPhoto.image} className="mb-2 h-24 rounded-lg object-cover w-full" alt="" />}
+                    <input
+                      type="text"
+                      value={newPhoto.caption}
+                      onChange={e => setNewPhoto(p => ({ ...p, caption: e.target.value }))}
+                      placeholder="Descripción (opcional)..."
+                      className="form-input mb-3"
+                    />
+                    <button
+                      type="button"
+                      disabled={!newPhoto.image || addPhotoMut.isPending}
+                      onClick={() => addPhotoMut.mutate(newPhoto)}
+                      className="btn-primary w-full disabled:opacity-40"
+                    >
+                      <Plus size={15} /> {addPhotoMut.isPending ? 'Agregando...' : 'Agregar foto'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {tab !== 'gallery' && (
+            <div className="flex justify-end gap-3 pt-2">
+              <button type="button" onClick={onClose} className="btn-outline">Cancelar</button>
+              <button type="submit" disabled={mutation.isPending} className="btn-primary disabled:opacity-50">
+                {mutation.isPending ? 'Guardando...' : (isEdit ? 'Actualizar' : 'Crear Equipo')}
+              </button>
+            </div>
+          )}
+          {tab === 'gallery' && (
+            <div className="flex justify-end pt-2">
+              <button type="button" onClick={onClose} className="btn-outline">Cerrar</button>
+            </div>
+          )}
         </form>
       </motion.div>
     </div>

@@ -25,6 +25,10 @@ class TeamController {
         $pStmt->execute([$team['id']]);
         $team['players'] = $pStmt->fetchAll();
 
+        $gStmt = $db->prepare('SELECT * FROM team_gallery WHERE team_id = ? ORDER BY sort_order ASC, id ASC');
+        $gStmt->execute([$team['id']]);
+        $team['gallery'] = $gStmt->fetchAll();
+
         return $team;
     }
 

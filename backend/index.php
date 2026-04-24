@@ -43,6 +43,7 @@ require_once __DIR__ . '/controllers/EncounterController.php';
 require_once __DIR__ . '/controllers/AdvertisementController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/SettingsController.php';
+require_once __DIR__ . '/controllers/GalleryController.php';
 
 // Ajuste: eliminar correctamente el prefijo /backend/api
 $uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -140,6 +141,15 @@ try {
             if ($method === 'POST'   && !$id && !$slug)          { ProductController::store();            break; }
             if ($method === 'PUT'    && $id)                     { ProductController::update($id);        break; }
             if ($method === 'DELETE' && $id)                     { ProductController::destroy($id);       break; }
+            error('Ruta no encontrada', 404);
+            break;
+
+        // --- Gallery ---
+        case 'gallery':
+            if ($method === 'GET'    && !$id) { GalleryController::index();        break; }
+            if ($method === 'POST'   && !$id) { GalleryController::store();        break; }
+            if ($method === 'PUT'    && $id)  { GalleryController::update($id);    break; }
+            if ($method === 'DELETE' && $id)  { GalleryController::destroy($id);   break; }
             error('Ruta no encontrada', 404);
             break;
 

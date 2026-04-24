@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation, Calendar, Clock, CheckCircle, AlertTriangle, Share2, Copy, Check, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
+import { ArrowLeft, MapPin, Trophy, Users, X, Star, Navigation, Calendar, Clock, CheckCircle, AlertTriangle, Share2, Copy, Check, ChevronLeft, ChevronRight, ExternalLink, ImageIcon } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { getTeam, getEncounters, getAdvertisements } from '../api/api'
@@ -770,6 +770,201 @@ function LiveStream({ url, color }) {
   )
 }
 
+/* ─── gallery lightbox ───────────────────────────────────── */
+
+function GalleryLightbox({ items, startIndex, onClose }) {
+  const [current, setCurrent] = useState(startIndex)
+  const n = items.length
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape')      onClose()
+      if (e.key === 'ArrowRight')  setCurrent(c => Math.min(c + 1, n - 1))
+      if (e.key === 'ArrowLeft')   setCurrent(c => Math.max(c - 1, 0))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [n, onClose])
+
+  // Touch swipe
+  const touchStart = useRef(null)
+  const onTouchStart = (e) => { touchStart.current = e.touches[0].clientX }
+  const onTouchEnd   = (e) => {
+    if (touchStart.current === null) return
+    const dx = e.changedTouches[0].clientX - touchStart.current
+    if (dx < -50)  setCurrent(c => Math.min(c + 1, n - 1))
+    if (dx >  50)  setCurrent(c => Math.max(c - 1, 0))
+    touchStart.current = null
+  }
+
+  const item = items[current]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/95 backdrop-blur-xl z-50 flex flex-col select-none"
+      onClick={onClose}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      {/* Header */}
+      <div
+        className="flex items-center justify-between px-5 py-4 flex-shrink-0"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3">
+          <ImageIcon size={15} className="text-white/40" />
+          <span className="text-white/40 text-sm tabular-nums">{current + 1} / {n}</span>
+        </div>
+        <button
+          onClick={onClose}
+          className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      {/* Image area */}
+      <div
+        className="flex-1 flex items-center justify-center relative px-14 min-h-0"
+        onClick={e => e.stopPropagation()}
+      >
+        {current > 0 && (
+          <button
+            onClick={() => setCurrent(c => c - 1)}
+            className="absolute left-2 sm:left-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur flex items-center justify-center text-white transition-colors"
+          >
+            <ChevronLeft size={22} />
+          </button>
+        )}
+
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={current}
+            src={item.image}
+            alt={item.caption ?? ''}
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.94 }}
+            transition={{ duration: 0.18 }}
+            className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
+            style={{ maxHeight: 'calc(100dvh - 180px)' }}
+            draggable={false}
+          />
+        </AnimatePresence>
+
+        {current < n - 1 && (
+          <button
+            onClick={() => setCurrent(c => c + 1)}
+            className="absolute right-2 sm:right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur flex items-center justify-center text-white transition-colors"
+          >
+            <ChevronRight size={22} />
+          </button>
+        )}
+      </div>
+
+      {/* Caption + dots */}
+      <div className="px-5 py-4 flex-shrink-0 text-center" onClick={e => e.stopPropagation()}>
+        <AnimatePresence mode="wait">
+          {item.caption && (
+            <motion.p
+              key={current}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="text-white/70 text-sm mb-3 leading-relaxed"
+            >
+              {item.caption}
+            </motion.p>
+          )}
+        </AnimatePresence>
+        {n > 1 && (
+          <div className="flex gap-1.5 justify-center">
+            {items.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                className={`rounded-full transition-all duration-300 ${
+                  i === current ? 'w-5 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/30 hover:bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  )
+}
+
+/* ─── team gallery ───────────────────────────────────────── */
+
+function TeamGallery({ gallery, color }) {
+  const [lightboxIndex, setLightboxIndex] = useState(null)
+  if (!gallery || gallery.length === 0) return null
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+      className="mt-12"
+    >
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-1 h-7 rounded-full" style={{ background: color }} />
+        <h2 className="font-display text-3xl text-white">GALERÍA</h2>
+        <span className="text-white/30 text-sm font-normal">({gallery.length})</span>
+      </div>
+
+      {/* Masonry grid — mobile-first 2 cols, md 3 cols */}
+      <div className="columns-2 md:columns-3 gap-2.5 sm:gap-3 [column-fill:_balance]">
+        {gallery.map((item, i) => (
+          <motion.button
+            key={item.id}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.04, duration: 0.4 }}
+            onClick={() => setLightboxIndex(i)}
+            className="break-inside-avoid mb-2.5 sm:mb-3 relative group w-full overflow-hidden rounded-2xl block cursor-zoom-in"
+            style={{ border: `1px solid rgba(255,255,255,0.07)` }}
+          >
+            <img
+              src={item.image}
+              alt={item.caption ?? ''}
+              className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105 group-active:scale-100"
+              loading="lazy"
+            />
+            {/* Caption overlay — slides up on hover/focus */}
+            {item.caption && (
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-3 py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
+                <p className="text-white text-xs leading-snug line-clamp-2 text-left">{item.caption}</p>
+              </div>
+            )}
+            {/* Tap ripple hint */}
+            <div
+              className="absolute inset-0 rounded-2xl opacity-0 group-active:opacity-100 transition-opacity duration-150"
+              style={{ background: `${color}20` }}
+            />
+          </motion.button>
+        ))}
+      </div>
+
+      <AnimatePresence>
+        {lightboxIndex !== null && (
+          <GalleryLightbox
+            items={gallery}
+            startIndex={lightboxIndex}
+            onClose={() => setLightboxIndex(null)}
+          />
+        )}
+      </AnimatePresence>
+    </motion.section>
+  )
+}
+
 /* ─── main page ──────────────────────────────────────────── */
 
 export default function TeamDetail() {
@@ -838,6 +1033,7 @@ export default function TeamDetail() {
 
   const venue   = team.venues?.[0]
   const players = team.players ?? []
+  const gallery = team.gallery ?? []
   const color   = team.primary_color ?? '#003087'
 
   return (
@@ -990,6 +1186,9 @@ export default function TeamDetail() {
                 ))}
               </div>
             )}
+
+            {/* Gallery — below roster */}
+            <TeamGallery gallery={gallery} color={color} />
           </div>
         </div>
       </div>
