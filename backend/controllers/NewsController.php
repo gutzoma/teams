@@ -35,7 +35,7 @@ class NewsController {
         success(['items' => $news, 'total' => (int)$total, 'limit' => $limit, 'offset' => $offset]);
     }
 
-    public static function show(int $id): void {
+    public static function show(string $id): void {
         $db   = Database::getConnection();
         $field = is_numeric($id) ? 'n.id' : 'n.slug';
         $stmt = $db->prepare(

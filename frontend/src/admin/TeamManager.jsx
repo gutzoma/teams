@@ -231,17 +231,17 @@ function TeamForm({ item, onClose }) {
                 <p className="text-white/30 text-xs mb-3">Información interna (no visible en el sitio)</p>
                 <div className="space-y-3">
                   <div>
-                    <label className="form-label">Gerente</label>
+                    <label className="form-label">Manager</label>
                     <input type="text" className="form-input" placeholder="Nombre del gerente" {...register('manager')} />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="form-label">Teléfono 1</label>
-                      <input type="tel" className="form-input" placeholder="+1 809 000 0000" {...register('phone1')} />
+                      <input type="tel" className="form-input" placeholder="55 0000 0000" {...register('phone1')} />
                     </div>
                     <div>
                       <label className="form-label">Teléfono 2</label>
-                      <input type="tel" className="form-input" placeholder="+1 809 000 0000" {...register('phone2')} />
+                      <input type="tel" className="form-input" placeholder="55 0000 0000" {...register('phone2')} />
                     </div>
                   </div>
                 </div>

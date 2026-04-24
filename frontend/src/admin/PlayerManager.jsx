@@ -120,7 +120,7 @@ function PlayerForm({ item, onClose }) {
           {/* Teléfono — solo admin, no se muestra en el frontend */}
           <div>
             <label className="form-label">Teléfono <span className="text-white/30 text-xs font-normal">(uso interno)</span></label>
-            <input type="tel" className="form-input" placeholder="+1 809 000 0000" {...register('phone')} />
+            <input type="tel" className="form-input" placeholder="55 0000 0000" {...register('phone')} />
           </div>
 
           <div className="grid grid-cols-3 gap-4">
