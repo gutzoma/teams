@@ -1,0 +1,27 @@
+Options -MultiViews -Indexes
+RewriteEngine On
+
+# ---------------------------------------------------------------
+# 1. Archivos y carpetas reales pasan siempre (assets, uploads…)
+# ---------------------------------------------------------------
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# ---------------------------------------------------------------
+# 2. OG meta tags para bots de redes sociales en páginas de equipo
+#    (URLs de un solo segmento que no sean rutas reservadas)
+# ---------------------------------------------------------------
+RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookbot|twitterbot|LinkedInBot|WhatsApp|TelegramBot|Discordbot|Slackbot|Googlebot|bingbot|Applebot|DuckDuckBot|Pinterestbot|Snapchat) [NC]
+RewriteCond %{REQUEST_URI} !^/(api|admin|noticias|equipos|encuentros|estadios|tienda|uploads|assets)(/|$) [NC]
+RewriteRule ^([^/]+)/?$ og.php?slug=$1 [L,QSA]
+
+# ---------------------------------------------------------------
+# 3. API PHP — todo /api/* va a api/index.php
+# ---------------------------------------------------------------
+RewriteRule ^api(/.*)?$ api/index.php [L,QSA]
+
+# ---------------------------------------------------------------
+# 4. SPA fallback — todo lo demás sirve index.html (React Router)
+# ---------------------------------------------------------------
+RewriteRule ^ index.html [L]

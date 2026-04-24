@@ -55,8 +55,8 @@ class TeamController {
         $slug = slugify($body['name']);
 
         $stmt = $db->prepare(
-            'INSERT INTO teams (name, slug, city, country, league, division, founded_year, description, logo, primary_color, secondary_color, championships, manager, phone1, phone2)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO teams (name, slug, city, country, league, division, founded_year, description, logo, primary_color, secondary_color, championships, og_image, manager, phone1, phone2)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
         );
         $stmt->execute([
             $body['name'],
@@ -71,6 +71,7 @@ class TeamController {
             $body['primary_color'] ?? '#003087',
             $body['secondary_color'] ?? '#FFFFFF',
             (int)($body['championships'] ?? 0),
+            $body['og_image'] ?? null,
             $body['manager'] ?? null,
             $body['phone1'] ?? null,
             $body['phone2'] ?? null,
@@ -107,7 +108,7 @@ class TeamController {
 
         $fields = [];
         $params = [];
-        $allowed = ['name', 'city', 'country', 'league', 'division', 'founded_year', 'description', 'logo', 'primary_color', 'secondary_color', 'championships', 'featured', 'live_url', 'manager', 'phone1', 'phone2'];
+        $allowed = ['name', 'city', 'country', 'league', 'division', 'founded_year', 'description', 'logo', 'primary_color', 'secondary_color', 'championships', 'featured', 'live_url', 'og_image', 'manager', 'phone1', 'phone2'];
         foreach ($allowed as $f) {
             if (array_key_exists($f, $body)) { $fields[] = "{$f} = ?"; $params[] = $body[$f]; }
         }

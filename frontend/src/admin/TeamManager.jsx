@@ -30,6 +30,7 @@ function TeamForm({ item, onClose }) {
       championships:   item?.championships   ?? 0,
       featured:        item?.featured        ?? 0,
       live_url:        item?.live_url        ?? '',
+      og_image:        item?.og_image        ?? '',
       manager:         item?.manager         ?? '',
       phone1:          item?.phone1          ?? '',
       phone2:          item?.phone2          ?? '',
@@ -66,6 +67,7 @@ function TeamForm({ item, onClose }) {
         championships:   parseInt(d.championships ?? 0),
         featured:        d.featured ? 1 : 0,
         live_url:        d.live_url || null,
+        og_image:        d.og_image || null,
         manager:         d.manager || null,
         phone1:          d.phone1 || null,
         phone2:          d.phone2 || null,
@@ -209,6 +211,25 @@ function TeamForm({ item, onClose }) {
                   </label>
                 </div>
                 {logoUrl && <img src={logoUrl} className="mt-2 h-16 object-contain" alt="logo" />}
+              </div>
+
+              <div>
+                <label className="form-label flex items-center gap-2">
+                  Imagen para Redes Sociales
+                </label>
+                <p className="text-white/30 text-xs mb-2">
+                  Se usa en WhatsApp, Facebook, Twitter al compartir la página del equipo. Si no se sube, se usa el logo.
+                </p>
+                <div className="flex gap-2">
+                  <input type="text" className="form-input" placeholder="URL de la imagen..." {...register('og_image')} />
+                  <label className="btn-outline cursor-pointer flex-shrink-0 text-sm">
+                    <Upload size={14} />
+                    <input type="file" accept="image/*" className="hidden" onChange={e => handleUpload(e, 'og_image')} />
+                  </label>
+                </div>
+                {watch('og_image') && (
+                  <img src={watch('og_image')} className="mt-2 h-24 rounded-lg object-cover" alt="og" />
+                )}
               </div>
 
               <div>
