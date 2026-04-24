@@ -67,11 +67,12 @@ try {
             break;
 
         case 'news':
-            if ($method === 'GET'    && !$id)  { NewsController::index();         break; }
-            if ($method === 'GET'    && $id)   { NewsController::show($id);       break; }
-            if ($method === 'POST'   && !$id)  { NewsController::store();         break; }
-            if ($method === 'PUT'    && $id)   { NewsController::update($id);     break; }
-            if ($method === 'DELETE' && $id)   { NewsController::destroy($id);    break; }
+            if ($method === 'GET'    && !$id && !$slug) { NewsController::index();          break; }
+            if ($method === 'GET'    && $id)            { NewsController::show((string)$id); break; }
+            if ($method === 'GET'    && $slug)          { NewsController::show($slug);       break; }
+            if ($method === 'POST'   && !$id && !$slug) { NewsController::store();           break; }
+            if ($method === 'PUT'    && $id)            { NewsController::update($id);       break; }
+            if ($method === 'DELETE' && $id)            { NewsController::destroy($id);      break; }
             error('Ruta no encontrada', 404);
             break;
 
