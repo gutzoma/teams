@@ -93,7 +93,7 @@ export default function AdminLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-[#050a14] flex">
+    <div className="min-h-screen bg-[#0d0419] flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-60 flex-shrink-0 border-r border-white/5">
         <Sidebar />

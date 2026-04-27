@@ -114,7 +114,7 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#050a14]">
+    <div className="min-h-screen bg-[#0d0419]">
       <Navbar />
 
       {/* ── HERO ────────────────────────────────────────── */}
@@ -126,7 +126,7 @@ export default function Home() {
 
         {/* Vignette */}
         <div className="absolute inset-0 hero-vignette pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#050a14]/30 via-transparent to-[#050a14] pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0d0419]/30 via-transparent to-[#0d0419] pointer-events-none" />
 
         {/* Hero text */}
         <div ref={titleRef} className="relative z-10 text-center px-6 max-w-5xl">

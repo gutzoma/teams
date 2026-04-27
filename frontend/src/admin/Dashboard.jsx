@@ -62,7 +62,7 @@ export default function Dashboard() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-        <StatCard label="Noticias"  icon={Newspaper} value={newsCount}    color="#0060e6" to="/admin/noticias" delay={0}    />
+        <StatCard label="Noticias"  icon={Newspaper} value={newsCount}    color="#e0197a" to="/admin/noticias" delay={0}    />
         <StatCard label="Equipos"   icon={Trophy}    value={teamsCount}   color="#f5c518" to="/admin/equipos"  delay={0.05} />
         <StatCard label="Jugadores" icon={Users}      value={playersCount} color="#1a7a2e" to="/admin/jugadores"delay={0.1}  />
         <StatCard label="Eventos"   icon={Calendar}  value={eventsCount}  color="#e05c2a" to="/admin/eventos"  delay={0.15} />

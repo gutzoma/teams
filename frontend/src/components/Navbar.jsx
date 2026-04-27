@@ -35,7 +35,7 @@ export default function Navbar() {
       transition={{ duration: 0.6, ease: 'easeOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'py-3 bg-[#050a14]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl'
+          ? 'py-3 bg-[#0d0419]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl'
           : 'py-5 bg-transparent'
       }`}
     >
@@ -84,7 +84,7 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="md:hidden overflow-hidden bg-[#050a14]/95 backdrop-blur-xl border-t border-white/5"
+            className="md:hidden overflow-hidden bg-[#0d0419]/95 backdrop-blur-xl border-t border-white/5"
           >
             <div className="px-4 py-4 flex flex-col gap-2">
               {navLinks.map(link => (

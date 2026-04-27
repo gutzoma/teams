@@ -31,7 +31,7 @@ function VenueCard({ venue, teams, index }) {
             <Landmark size={52} className="text-white/10" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050a14] via-[#050a14]/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0419] via-[#0d0419]/30 to-transparent" />
 
         {/* Team logos overlaid on image */}
         {teamsList.length > 0 && (
@@ -41,7 +41,7 @@ function VenueCard({ venue, teams, index }) {
                 key={t.id}
                 to={`/${t.slug}`}
                 title={t.name}
-                className="w-9 h-9 rounded-full border-2 border-[#050a14] bg-white/10 flex items-center justify-center flex-shrink-0 hover:z-10 hover:scale-110 transition-transform"
+                className="w-9 h-9 rounded-full border-2 border-[#0d0419] bg-white/10 flex items-center justify-center flex-shrink-0 hover:z-10 hover:scale-110 transition-transform"
                 style={{ background: `${t.primary_color}30` }}
               >
                 {t.logo
@@ -171,7 +171,7 @@ export default function Estadios() {
   }, [uniqueVenues, query])
 
   return (
-    <div className="min-h-screen bg-[#050a14]">
+    <div className="min-h-screen bg-[#0d0419]">
       <Navbar />
 
       {/* Hero */}

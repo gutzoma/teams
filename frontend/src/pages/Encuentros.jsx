@@ -263,7 +263,7 @@ export default function Encuentros() {
   const clearSearch = () => { setSearch(''); setDateFrom(''); setDateTo('') }
 
   return (
-    <div className="min-h-screen bg-[#050a14]">
+    <div className="min-h-screen bg-[#0d0419]">
       <Navbar />
 
       {/* Header */}

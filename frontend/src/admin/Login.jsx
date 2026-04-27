@@ -30,7 +30,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-[#050a14] flex items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen bg-[#0d0419] flex items-center justify-center relative overflow-hidden">
       {/* Starfield */}
       <div className="absolute inset-0">
         <Canvas camera={{ position: [0, 0, 1] }}>

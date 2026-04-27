@@ -4,8 +4,8 @@
 
 /* ── Base ─────────────────────────────────────────── */
 :root {
-  --brand:        #0060e6;
-  --brand-dark:   #001540;
+  --brand:        #e0197a;
+  --brand-dark:   #1e0035;
   --grass:        #1a7a2e;
   --dirt:         #c4832a;
   --gold:         #f5c518;
@@ -18,7 +18,7 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background: #050a14;
+  background: #0d0419;
   color: #e8eaf0;
   overflow-x: hidden;
   cursor: auto;
@@ -35,8 +35,8 @@ body {
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .glass-card:hover {
-  border-color: rgba(0,96,230,0.4);
-  box-shadow: 0 20px 60px rgba(0,96,230,0.15), 0 0 0 1px rgba(0,96,230,0.2);
+  border-color: rgba(224,25,122,0.4);
+  box-shadow: 0 20px 60px rgba(224,25,122,0.15), 0 0 0 1px rgba(224,25,122,0.2);
 }
 
 /* ── Section titles ───────────────────────────────── */
@@ -45,7 +45,7 @@ body {
   font-size: clamp(2.5rem, 6vw, 5rem);
   letter-spacing: 0.05em;
   line-height: 1;
-  background: linear-gradient(135deg, #ffffff 0%, #93b4ff 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #f9a8d4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -60,7 +60,7 @@ body {
 
 /* ── Gradient text ────────────────────────────────── */
 .gradient-text {
-  background: linear-gradient(135deg, #60aaff 0%, #ffffff 50%, #60aaff 100%);
+  background: linear-gradient(135deg, #f472b6 0%, #ffffff 50%, #f472b6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -75,17 +75,17 @@ body {
   border-radius: 9999px;
   font-weight: 600;
   color: white;
-  background-color: #0049c4;
+  background-color: #be0068;
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 24px rgba(0,73,196,0.3);
+  box-shadow: 0 4px 24px rgba(190,0,104,0.35);
   text-decoration: none;
 }
 .btn-primary:hover {
-  background-color: #0060e6;
+  background-color: #e0197a;
   transform: translateY(-2px);
-  box-shadow: 0 8px 32px rgba(0,96,230,0.4);
+  box-shadow: 0 8px 32px rgba(224,25,122,0.45);
 }
 .btn-primary:active { transform: translateY(0); }
 
@@ -104,8 +104,8 @@ body {
   text-decoration: none;
 }
 .btn-outline:hover {
-  border-color: #60aaff;
-  background: rgba(0,96,230,0.1);
+  border-color: #f472b6;
+  background: rgba(224,25,122,0.1);
   transform: translateY(-2px);
 }
 
@@ -130,12 +130,12 @@ body {
 
 /* ── Scrollbar ────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #050a14; }
+::-webkit-scrollbar-track { background: #0d0419; }
 ::-webkit-scrollbar-thumb { background: var(--brand); border-radius: 3px; }
 
 /* ── Admin sidebar ────────────────────────────────── */
 .admin-sidebar {
-  background: linear-gradient(180deg, #050a14 0%, #001540 100%);
+  background: linear-gradient(180deg, #0d0419 0%, #1e0035 100%);
   border-right: 1px solid rgba(255,255,255,0.06);
 }
 
@@ -149,7 +149,7 @@ body {
   padding-bottom: 0.625rem;
 }
 .form-input::placeholder { color: rgba(255,255,255,0.3); }
-.form-input:focus { border-color: #60aaff; }
+.form-input:focus { border-color: #f472b6; }
 
 .form-label {
   display: block;
@@ -171,8 +171,8 @@ body {
   background-position: right 12px center;
   appearance: none;
 }
-.form-select:focus { border-color: #60aaff; }
-.form-select option { background: #0c1a2e; }
+.form-select:focus { border-color: #f472b6; }
+.form-select option { background: #1e0035; }
 
 /* ── Data table ───────────────────────────────────── */
 .data-table { width: 100%; font-size: 0.875rem; }
@@ -206,7 +206,7 @@ body {
 
 /* ── Hero vignette ────────────────────────────────── */
 .hero-vignette {
-  background: radial-gradient(ellipse at center, transparent 30%, rgba(5,10,20,0.8) 100%);
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(13,4,25,0.85) 100%);
 }
 
 /* ── Badges ───────────────────────────────────────── */
@@ -221,7 +221,7 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.badge-news     { background: rgba(0,73,196,0.3);   color: #93b4ff; border: 1px solid rgba(0,96,230,0.3); }
+.badge-news     { background: rgba(190,0,104,0.3);  color: #f9a8d4; border: 1px solid rgba(224,25,122,0.35); }
 .badge-historia { background: rgba(180,100,0,0.3);  color: #fcd34d; border: 1px solid rgba(217,119,6,0.3); }
 .badge-analisis { background: rgba(5,150,105,0.3);  color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
 .badge-juego    { background: rgba(185,28,28,0.3);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }

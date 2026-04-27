@@ -38,7 +38,7 @@ export default function News() {
   }
 
   return (
-    <div className="min-h-screen bg-[#050a14]">
+    <div className="min-h-screen bg-[#0d0419]">
       <Navbar />
 
       {/* Page header */}

@@ -41,7 +41,7 @@ export default function ProductDetail() {
   const next = () => setActiveImg(i => (i + 1) % images.length)
 
   return (
-    <div className="min-h-screen bg-[#050a14] text-white">
+    <div className="min-h-screen bg-[#0d0419] text-white">
       <Navbar />
 
       <div className="pt-28 pb-20 max-w-6xl mx-auto px-4 sm:px-6">

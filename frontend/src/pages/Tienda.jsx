@@ -216,7 +216,7 @@ export default function Tienda() {
   const activeFilters = (category ? 1 : 0) + (priceRange > 0 ? 1 : 0)
 
   return (
-    <div className="min-h-screen bg-[#050a14]">
+    <div className="min-h-screen bg-[#0d0419]">
       <Navbar />
 
       {/* Hero */}

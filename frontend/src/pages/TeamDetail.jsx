@@ -1020,11 +1020,11 @@ export default function TeamDetail() {
   const weekGame = weekEncounters[0] ?? null
 
   if (isLoading) return (
-    <div className="min-h-screen bg-[#050a14] flex items-center justify-center"><div className="spinner" /></div>
+    <div className="min-h-screen bg-[#0d0419] flex items-center justify-center"><div className="spinner" /></div>
   )
 
   if (!team) return (
-    <div className="min-h-screen bg-[#050a14] flex flex-col items-center justify-center gap-4">
+    <div className="min-h-screen bg-[#0d0419] flex flex-col items-center justify-center gap-4">
       <p className="text-6xl">⚾</p>
       <p className="text-white/50">Equipo no encontrado</p>
       <Link to="/equipos" className="btn-primary">Ver Equipos</Link>
@@ -1037,11 +1037,11 @@ export default function TeamDetail() {
   const color   = team.primary_color ?? '#003087'
 
   return (
-    <div className="min-h-screen bg-[#050a14]">
+    <div className="min-h-screen bg-[#0d0419]">
       <Navbar />
 
       {/* ── Hero ── */}
-      <div className="relative pt-28 pb-20 overflow-hidden" style={{ background: `linear-gradient(135deg, ${color}20 0%, #050a14 60%)` }}>
+      <div className="relative pt-28 pb-20 overflow-hidden" style={{ background: `linear-gradient(135deg, ${color}20 0%, #0d0419 60%)` }}>
         <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full opacity-10 blur-3xl" style={{ background: color }} />
         <div className="absolute inset-0 field-lines" />
 

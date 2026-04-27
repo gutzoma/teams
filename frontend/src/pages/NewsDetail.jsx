@@ -24,7 +24,7 @@ export default function NewsDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#050a14] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0d0419] flex items-center justify-center">
         <div className="spinner" />
       </div>
     )
@@ -32,7 +32,7 @@ export default function NewsDetail() {
 
   if (!item) {
     return (
-      <div className="min-h-screen bg-[#050a14] flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen bg-[#0d0419] flex flex-col items-center justify-center gap-4">
         <p className="text-6xl">⚾</p>
         <p className="text-white/50">Noticia no encontrada</p>
         <Link to="/noticias" className="btn-primary">Volver a Noticias</Link>
@@ -41,7 +41,7 @@ export default function NewsDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-[#050a14]">
+    <div className="min-h-screen bg-[#0d0419]">
       <Navbar />
 
       {/* Hero image */}
@@ -49,11 +49,11 @@ export default function NewsDetail() {
         {item.image ? (
           <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-brand-900 to-[#050a14] flex items-center justify-center">
+          <div className="w-full h-full bg-gradient-to-br from-brand-900 to-[#0d0419] flex items-center justify-center">
             <span className="text-8xl opacity-20">⚾</span>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050a14] via-[#050a14]/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0419] via-[#0d0419]/50 to-transparent" />
       </div>
 
       <div className="max-w-4xl mx-auto px-6 -mt-32 relative pb-24">
