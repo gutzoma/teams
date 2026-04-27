@@ -13,6 +13,7 @@ import TeamCard        from '../components/TeamCard'
 import NewsTicker      from '../components/NewsTicker'
 import AnimatedCounter from '../components/AnimatedCounter'
 import { getNews, getTeams, getBanners, getEvents } from '../api/api'
+import { useSport } from '../context/SportContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -70,10 +71,11 @@ function UpcomingGame({ event }) {
 export default function Home() {
   const heroRef   = useRef(null)
   const titleRef  = useRef(null)
+  const { sport } = useSport()
 
   const { data: newsData }    = useQuery({ queryKey: ['news-home'], queryFn: () => getNews({ limit: 6 }) })
   const { data: featuredNews }= useQuery({ queryKey: ['news-featured'], queryFn: () => getNews({ featured: 1, limit: 3 }) })
-  const { data: teamsData }   = useQuery({ queryKey: ['teams-home'], queryFn: getTeams })
+  const { data: teamsData }   = useQuery({ queryKey: ['teams-home', sport], queryFn: () => getTeams({ sport }) })
   const { data: bannersData } = useQuery({ queryKey: ['banners-hero'], queryFn: () => getBanners({ position: 'hero' }) })
   const { data: eventsData }  = useQuery({ queryKey: ['events-home'], queryFn: () => getEvents({ upcoming: 1 }) })
 

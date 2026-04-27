@@ -5,8 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Pencil, Trash2, X, Upload, MapPin, Star, Link2, Radio, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getTeams, createTeam, updateTeam, deleteTeam, uploadFile, getGallery, createGalleryItem, updateGalleryItem, deleteGalleryItem } from '../api/api'
+import { useSport } from '../context/SportContext'
 
-function TeamForm({ item, onClose }) {
+function TeamForm({ item, onClose, sport }) {
   const qc = useQueryClient()
   const isEdit = !!item
   const [uploading, setUploading] = useState(false)
@@ -54,6 +55,7 @@ function TeamForm({ item, onClose }) {
       manager:         item?.manager         ?? '',
       phone1:          item?.phone1          ?? '',
       phone2:          item?.phone2          ?? '',
+      sport:           item?.sport           ?? sport ?? 'baseball',
       // Venue
       venue_name:     venue?.name         ?? '',
       venue_city:     venue?.city         ?? '',
@@ -131,6 +133,7 @@ function TeamForm({ item, onClose }) {
         manager:         d.manager || null,
         phone1:          d.phone1 || null,
         phone2:          d.phone2 || null,
+        sport:           d.sport || sport || 'baseball',
         venue: d.venue_name ? {
           name:        d.venue_name,
           city:        d.venue_city,
@@ -523,8 +526,12 @@ export default function TeamManager() {
   const qc = useQueryClient()
   const [form, setForm] = useState(null)
   const [search, setSearch] = useState('')
+  const { adminSport } = useSport()
 
-  const { data, isLoading } = useQuery({ queryKey: ['admin-teams'], queryFn: getTeams })
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-teams', adminSport],
+    queryFn: () => getTeams({ sport: adminSport }),
+  })
   const allTeams = data?.data ?? []
   const teams = search.trim()
     ? allTeams.filter(t =>
@@ -643,7 +650,7 @@ export default function TeamManager() {
       )}
 
       <AnimatePresence>
-        {form && <TeamForm item={form === 'new' ? null : form} onClose={() => setForm(null)} />}
+        {form && <TeamForm item={form === 'new' ? null : form} onClose={() => setForm(null)} sport={adminSport} />}
       </AnimatePresence>
     </div>
   )

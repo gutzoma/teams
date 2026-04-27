@@ -1,11 +1,12 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, Newspaper, Image, Users, Trophy, Calendar,
   LogOut, Menu, X, ChevronRight, Swords, Megaphone, ShoppingBag
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useSport, applyTheme } from '../context/SportContext'
 
 const menuItems = [
   { label: 'Dashboard',  icon: LayoutDashboard, to: '/admin' },
@@ -13,16 +14,26 @@ const menuItems = [
   { label: 'Banners',    icon: Image,            to: '/admin/banners' },
   { label: 'Equipos',    icon: Trophy,           to: '/admin/equipos' },
   { label: 'Jugadores',  icon: Users,            to: '/admin/jugadores' },
-  { label: 'Eventos',     icon: Calendar,   to: '/admin/eventos' },
-  { label: 'Encuentros',  icon: Swords,     to: '/admin/encuentros' },
-  { label: 'Publicidad',  icon: Megaphone,    to: '/admin/publicidad' },
-  { label: 'Tienda',      icon: ShoppingBag,  to: '/admin/tienda' },
+  { label: 'Eventos',    icon: Calendar,         to: '/admin/eventos' },
+  { label: 'Encuentros', icon: Swords,           to: '/admin/encuentros' },
+  { label: 'Publicidad', icon: Megaphone,        to: '/admin/publicidad' },
+  { label: 'Tienda',     icon: ShoppingBag,      to: '/admin/tienda' },
 ]
+
+// Items that filter by sport (league-specific)
+const leagueItems = ['Equipos', 'Jugadores', 'Encuentros']
 
 export default function AdminLayout() {
   const navigate  = useNavigate()
   const [sideOpen, setSideOpen] = useState(false)
   const user = JSON.parse(localStorage.getItem('sb_user') ?? '{}')
+  const { sport, adminSport, setAdminSport } = useSport()
+
+  // Apply admin league theme; restore public theme on leaving admin
+  useEffect(() => {
+    applyTheme(adminSport)
+    return () => applyTheme(sport)
+  }, [adminSport])
 
   const handleLogout = () => {
     localStorage.removeItem('sb_token')
@@ -46,6 +57,15 @@ export default function AdminLayout() {
     >
       <item.icon size={18} className="flex-shrink-0" />
       {item.label}
+      {leagueItems.includes(item.label) && (
+        <span className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+          adminSport === 'softball'
+            ? 'bg-brand-600/30 text-brand-300'
+            : 'bg-brand-600/30 text-brand-300'
+        }`}>
+          {adminSport === 'softball' ? '🥎' : '⚾'}
+        </span>
+      )}
     </NavLink>
   )
 
@@ -55,7 +75,7 @@ export default function AdminLayout() {
       <div className="p-6 border-b border-white/5">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-lg shadow-lg shadow-brand-600/40">
-            ⚾
+            {adminSport === 'softball' ? '🥎' : '⚾'}
           </div>
           <div>
             <p className="font-display text-lg gradient-text tracking-widest">SOLOBEIS</p>
@@ -64,9 +84,60 @@ export default function AdminLayout() {
         </div>
       </div>
 
-      {/* Nav */}
+      {/* ── League selector ───────────────────────── */}
+      <div className="px-4 pt-4 pb-3 border-b border-white/5">
+        <p className="text-white/30 text-xs font-semibold uppercase tracking-widest mb-2 px-1">Liga activa</p>
+        <div className="flex gap-1 p-1 rounded-xl bg-white/5 border border-white/8">
+          <button
+            onClick={() => setAdminSport('baseball')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${
+              adminSport === 'baseball'
+                ? 'bg-brand-600 text-white shadow-md'
+                : 'text-white/40 hover:text-white/70'
+            }`}
+          >
+            ⚾ Baseball
+          </button>
+          <button
+            onClick={() => setAdminSport('softball')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${
+              adminSport === 'softball'
+                ? 'bg-brand-600 text-white shadow-md'
+                : 'text-white/40 hover:text-white/70'
+            }`}
+          >
+            🥎 Softball
+          </button>
+        </div>
+
+        {/* League banner */}
+        <div className={`mt-2 px-3 py-2 rounded-lg text-xs font-medium text-center ${
+          adminSport === 'softball'
+            ? 'bg-brand-600/15 text-brand-300 border border-brand-600/20'
+            : 'bg-brand-600/15 text-brand-300 border border-brand-600/20'
+        }`}>
+          {adminSport === 'softball'
+            ? '🥎 Gestionando Liga Softball Femenina'
+            : '⚾ Gestionando Liga de Baseball'}
+        </div>
+      </div>
+
+      {/* Nav — global items */}
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-        {menuItems.map(item => <NavItem key={item.to} item={item} />)}
+        <p className="text-white/20 text-[10px] font-bold uppercase tracking-widest px-1 mb-2">General</p>
+        {menuItems.filter(i => !leagueItems.includes(i.label)).map(item => (
+          <NavItem key={item.to} item={item} />
+        ))}
+
+        {/* League-specific section */}
+        <div className="pt-3 mt-2 border-t border-white/5">
+          <p className="text-white/20 text-[10px] font-bold uppercase tracking-widest px-1 mb-2">
+            {adminSport === 'softball' ? '🥎 Softball' : '⚾ Baseball'}
+          </p>
+          {menuItems.filter(i => leagueItems.includes(i.label)).map(item => (
+            <NavItem key={item.to} item={item} />
+          ))}
+        </div>
       </nav>
 
       {/* User */}
@@ -93,9 +164,9 @@ export default function AdminLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-[#0d0419] flex">
+    <div className="min-h-screen bg-[var(--bg)] flex">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-60 flex-shrink-0 border-r border-white/5">
+      <aside className="hidden lg:flex flex-col w-64 flex-shrink-0 border-r border-white/5">
         <Sidebar />
       </aside>
 
@@ -126,16 +197,26 @@ export default function AdminLayout() {
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="h-16 border-b border-white/5 flex items-center justify-between px-6 flex-shrink-0">
+        <header className="h-16 border-b border-white/5 flex items-center justify-between px-4 sm:px-6 flex-shrink-0">
           <button
             onClick={() => setSideOpen(true)}
             className="lg:hidden p-2 text-white/60 hover:text-white transition-colors"
           >
             <Menu size={20} />
           </button>
-          <div className="flex items-center gap-2 text-white/30 text-sm">
-            <span>Admin</span>
-            <ChevronRight size={14} />
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 text-white/30 text-sm">
+              <span>Admin</span>
+              <ChevronRight size={14} />
+            </div>
+            {/* Sport badge visible in header */}
+            <span className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold ${
+              adminSport === 'softball'
+                ? 'bg-brand-600/20 text-brand-300 border border-brand-600/30'
+                : 'bg-brand-600/20 text-brand-300 border border-brand-600/30'
+            }`}>
+              {adminSport === 'softball' ? '🥎 Softball' : '⚾ Baseball'}
+            </span>
           </div>
         </header>
 

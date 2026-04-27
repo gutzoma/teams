@@ -6,6 +6,7 @@ import { Search, X, CheckCircle, Clock, AlertTriangle, ChevronDown, ChevronUp, N
 import Navbar  from '../components/Navbar'
 import Footer  from '../components/Footer'
 import { getEncounters } from '../api/api'
+import { useSport } from '../context/SportContext'
 
 const isDescansa = (enc) => {
   const away  = (enc.away_display  ?? enc.away_team_name  ?? '').toLowerCase().trim()
@@ -236,9 +237,10 @@ export default function Encuentros() {
   const [dateFrom,  setDateFrom]  = useState('')
   const [dateTo,    setDateTo]    = useState('')
   const [weekMode,  setWeekMode]  = useState('current')
+  const { sport } = useSport()
 
   const queryParams = useMemo(() => {
-    const p = {}
+    const p = { sport }
     if (weekMode === 'current' && !search && !dateFrom && !dateTo) {
       p.week = 'current'
     } else {
@@ -248,7 +250,7 @@ export default function Encuentros() {
       if (dateTo)   p.date_to   = dateTo
     }
     return p
-  }, [weekMode, search, dateFrom, dateTo])
+  }, [weekMode, search, dateFrom, dateTo, sport])
 
   const { data, isLoading } = useQuery({
     queryKey: ['encounters-public', queryParams],

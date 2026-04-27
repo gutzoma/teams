@@ -8,6 +8,7 @@ class PlayerController {
         $params = [];
 
         if ($teamId) { $where[] = 'p.team_id = ?'; $params[] = (int)$teamId; }
+        if (!empty($_GET['sport'])) { $where[] = 't.sport = ?'; $params[] = $_GET['sport']; }
 
         $stmt = $db->prepare(
             "SELECT p.*, t.name AS team_name, t.primary_color

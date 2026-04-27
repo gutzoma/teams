@@ -117,7 +117,8 @@ try {
         case 'encounters':
             $action2 = $segments[1] ?? '';
             if ($method === 'GET'    && !$id)           { EncounterController::index();        break; }
-            if ($method === 'POST'   && $action2 === 'import') { EncounterController::importCsv(); break; }
+            if ($method === 'POST'   && $action2 === 'import')        { EncounterController::importCsv();  break; }
+            if ($method === 'POST'   && $action2 === 'update-scores') { EncounterController::updateCsv();  break; }
             if ($method === 'POST'   && !$id)           { EncounterController::store();        break; }
             if ($method === 'PUT'    && $id)            { EncounterController::update($id);    break; }
             if ($method === 'DELETE' && $id)            { EncounterController::destroy($id);   break; }

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Pencil, Trash2, X, Upload, Star, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getPlayers, getTeams, createPlayer, updatePlayer, deletePlayer, uploadFile } from '../api/api'
+import { useSport } from '../context/SportContext'
 
 const POSITIONS = ['Pitcher','Catcher','Primera Base','Segunda Base','Tercera Base','Shortstop','Left Field','Center Field','Right Field','Designado']
 
@@ -36,7 +37,7 @@ function PlayerForm({ item, onClose }) {
   const isEdit = !!item
   const [uploading, setUploading] = useState({ photo: false, card: false })
 
-  const { data: teamsData } = useQuery({ queryKey: ['teams-home'], queryFn: getTeams })
+  const { data: teamsData } = useQuery({ queryKey: ['teams-home'], queryFn: () => getTeams() })
   const teams = teamsData?.data ?? []
 
   const { register, handleSubmit, setValue, watch } = useForm({
@@ -242,13 +243,17 @@ export default function PlayerManager() {
   const [form,        setForm]       = useState(null)
   const [teamFilter,  setTeamFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const { adminSport } = useSport()
 
-  const { data: teamsData } = useQuery({ queryKey: ['teams-home'], queryFn: getTeams })
+  const { data: teamsData } = useQuery({
+    queryKey: ['teams-home', adminSport],
+    queryFn: () => getTeams({ sport: adminSport }),
+  })
   const teams = teamsData?.data ?? []
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-players', teamFilter],
-    queryFn: () => getPlayers(teamFilter ? { team_id: teamFilter } : {}),
+    queryKey: ['admin-players', teamFilter, adminSport],
+    queryFn: () => getPlayers({ sport: adminSport, ...(teamFilter ? { team_id: teamFilter } : {}) }),
   })
   const players = data?.data ?? []
   const filteredPlayers = searchQuery.trim()

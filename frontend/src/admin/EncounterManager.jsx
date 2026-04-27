@@ -6,8 +6,9 @@ import { Plus, Pencil, Trash2, X, Upload, FileText, CheckCircle, Clock, AlertTri
 import toast from 'react-hot-toast'
 import {
   getEncounters, createEncounter, updateEncounter, deleteEncounter,
-  importEncounterCsv, getTeams,
+  importEncounterCsv, updateEncounterCsv, getTeams,
 } from '../api/api'
+import { useSport } from '../context/SportContext'
 
 const STATUS_LABELS = { scheduled: 'Programado', completed: 'Completado', postponed: 'Pospuesto' }
 const STATUS_COLORS = {
@@ -17,7 +18,7 @@ const STATUS_COLORS = {
 }
 const STATUS_ICONS = { scheduled: Clock, completed: CheckCircle, postponed: AlertTriangle }
 
-function EncounterForm({ item, teams, onClose }) {
+function EncounterForm({ item, teams, onClose, sport }) {
   const qc = useQueryClient()
   const isEdit = !!item
 
@@ -49,6 +50,7 @@ function EncounterForm({ item, teams, onClose }) {
         away_team_id: d.away_team_id || null,
         home_score:   d.home_score !== '' ? parseInt(d.home_score) : null,
         away_score:   d.away_score !== '' ? parseInt(d.away_score) : null,
+        sport:        sport ?? 'baseball',
       }
       return isEdit ? updateEncounter(item.id, body) : createEncounter(body)
     },
@@ -271,23 +273,113 @@ function CsvImport({ onClose }) {
   )
 }
 
+function CsvUpdateScores({ onClose }) {
+  const qc = useQueryClient()
+  const [file,   setFile]   = useState(null)
+  const [result, setResult] = useState(null)
+
+  const mutation = useMutation({
+    mutationFn: updateEncounterCsv,
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ['admin-encounters'] })
+      qc.invalidateQueries({ queryKey: ['encounters-public'] })
+      setResult(res.data)
+      toast.success(`${res.data.updated} encuentros actualizados`)
+    },
+    onError: (e) => toast.error(e?.message ?? 'Error al actualizar'),
+  })
+
+  return (
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-start justify-center p-4 overflow-y-auto">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="glass-card p-6 w-full max-w-xl my-8"
+      >
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-xl font-bold text-white flex items-center gap-2"><Upload size={20} /> Actualizar Marcadores CSV</h2>
+          <button onClick={onClose} className="p-2 text-white/50 hover:text-white"><X size={20} /></button>
+        </div>
+
+        <div className="bg-white/5 rounded-xl p-4 mb-5 text-xs font-mono text-white/50 overflow-x-auto">
+          <p className="text-white/30 mb-1 font-sans font-medium">Identificar por id <span className="text-white/20">o</span> por home_team + game_date:</p>
+          <p>id, home_score, away_score, status, notes</p>
+          <p className="mt-1 text-white/20">— o con nombres en español —</p>
+          <p>home_team, game_date, marcador_local, marcador_visitante, estado, notas</p>
+          <p className="mt-2 text-white/30">Estado válido: <span className="text-amber-400/70">completado · programado · pospuesto · cancelado</span></p>
+          <p className="mt-2 text-white/30">Ejemplo por id:</p>
+          <p>id, home_score, away_score, status</p>
+          <p>42, 7, 3, completado</p>
+          <p className="mt-1 text-white/30">Ejemplo por equipo + fecha:</p>
+          <p>home_team, game_date, marcador_local, marcador_visitante, estado</p>
+          <p>Diablos Rojos, 2025-04-20, 5, 2, completado</p>
+        </div>
+
+        {!result ? (
+          <>
+            <label className="block w-full border-2 border-dashed border-white/20 rounded-xl p-8 text-center cursor-pointer hover:border-brand-500/50 transition-colors">
+              <Upload size={32} className="mx-auto mb-3 text-white/30" />
+              <p className="text-white/50 text-sm mb-1">{file ? file.name : 'Haz clic para seleccionar archivo CSV'}</p>
+              <p className="text-white/30 text-xs">Solo archivos .csv</p>
+              <input type="file" accept=".csv" className="hidden" onChange={e => setFile(e.target.files?.[0] ?? null)} />
+            </label>
+            <div className="flex justify-end gap-3 mt-4">
+              <button onClick={onClose} className="btn-outline">Cancelar</button>
+              <button
+                disabled={!file || mutation.isPending}
+                onClick={() => mutation.mutate(file)}
+                className="btn-primary disabled:opacity-50"
+              >
+                {mutation.isPending ? 'Actualizando...' : 'Actualizar'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 p-4 bg-green-500/10 rounded-xl border border-green-500/20">
+              <CheckCircle size={20} className="text-green-400" />
+              <p className="text-green-300 font-medium">{result.updated} encuentros actualizados correctamente</p>
+            </div>
+            {result.errors?.length > 0 && (
+              <div className="p-4 bg-red-500/10 rounded-xl border border-red-500/20">
+                <p className="text-red-400 text-sm font-medium mb-2">{result.errors.length} errores:</p>
+                <ul className="space-y-1">
+                  {result.errors.map((e, i) => <li key={i} className="text-red-300/70 text-xs">{e}</li>)}
+                </ul>
+              </div>
+            )}
+            <button onClick={onClose} className="btn-primary w-full">Cerrar</button>
+          </div>
+        )}
+      </motion.div>
+    </div>
+  )
+}
+
 export default function EncounterManager() {
   const qc = useQueryClient()
   const [form,         setForm]         = useState(null)
   const [showCsv,      setShowCsv]      = useState(false)
+  const [showUpdateCsv, setShowUpdateCsv] = useState(false)
   const [weekFilter,   setWeekFilter]   = useState('current')
   const [seasonFilter, setSeasonFilter] = useState('')
   const [searchFilter, setSearchFilter] = useState('')
   const [dateFilter,   setDateFilter]   = useState('')
+  const { adminSport } = useSport()
 
-  const { data: teamsData } = useQuery({ queryKey: ['teams-home'], queryFn: getTeams })
+  const { data: teamsData } = useQuery({
+    queryKey: ['teams-home', adminSport],
+    queryFn: () => getTeams({ sport: adminSport }),
+  })
   const teams = teamsData?.data ?? []
 
   const hasSearch = searchFilter.trim() !== '' || dateFilter !== ''
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-encounters', weekFilter, seasonFilter, searchFilter, dateFilter],
+    queryKey: ['admin-encounters', weekFilter, seasonFilter, searchFilter, dateFilter, adminSport],
     queryFn: () => getEncounters({
+      sport: adminSport,
       week: hasSearch ? 'all' : weekFilter,
       ...(seasonFilter  ? { season:    seasonFilter }  : {}),
       ...(searchFilter  ? { search:    searchFilter }  : {}),
@@ -312,9 +404,12 @@ export default function EncounterManager() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="text-2xl font-bold text-white">Encuentros</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => setShowCsv(true)} className="btn-outline text-sm">
             <FileText size={15} /> Importar CSV
+          </button>
+          <button onClick={() => setShowUpdateCsv(true)} className="btn-outline text-sm">
+            <Upload size={15} /> Actualizar Marcadores
           </button>
           <button onClick={() => setForm('new')} className="btn-primary text-sm">
             <Plus size={16} /> Nuevo
@@ -492,9 +587,11 @@ export default function EncounterManager() {
             item={form === 'new' ? null : form}
             teams={teams}
             onClose={() => setForm(null)}
+            sport={adminSport}
           />
         )}
         {showCsv && <CsvImport onClose={() => setShowCsv(false)} />}
+        {showUpdateCsv && <CsvUpdateScores onClose={() => setShowUpdateCsv(false)} />}
       </AnimatePresence>
     </div>
   )

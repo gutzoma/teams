@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
+import { useSport } from '../context/SportContext'
 
 const navLinks = [
   { label: 'Inicio',      href: '/' },
@@ -11,6 +12,59 @@ const navLinks = [
   { label: 'Estadios',    href: '/estadios' },
   { label: 'Tienda',      href: '/tienda' },
 ]
+
+const SPORTS = [
+  { key: 'baseball', emoji: '⚾', label: 'Baseball' },
+  { key: 'softball', emoji: '🥎', label: 'Softball' },
+]
+
+function SportToggle({ mobile = false }) {
+  const { sport, setSport } = useSport()
+
+  if (mobile) {
+    return (
+      <div>
+        <p className="text-white/30 text-[10px] font-bold uppercase tracking-widest mb-2 px-0.5">Liga activa</p>
+        <div className="grid grid-cols-2 gap-2">
+          {SPORTS.map(({ key, emoji, label }) => (
+            <button
+              key={key}
+              onClick={() => setSport(key)}
+              className={`flex flex-col items-center gap-1.5 py-3 rounded-xl font-bold transition-all duration-200 ${
+                sport === key
+                  ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30'
+                  : 'bg-white/5 text-white/40 border border-white/10 hover:text-white/70'
+              }`}
+            >
+              <span className="text-2xl leading-none">{emoji}</span>
+              <span className="text-xs">{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex items-center p-0.5 rounded-full bg-white/5 border border-white/10" title="Cambiar liga">
+      {SPORTS.map(({ key, emoji, label }) => (
+        <button
+          key={key}
+          onClick={() => setSport(key)}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-300 ${
+            sport === key
+              ? 'bg-brand-600 text-white shadow-lg'
+              : 'text-white/40 hover:text-white/70'
+          }`}
+        >
+          {emoji} {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export { SportToggle }
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -25,7 +79,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setOpen(false)
-    window.scrollTo({ top: 0, behavior: 'smooth' }) // 👈 desplaza al inicio al cambiar de ruta
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [location])
 
   return (
@@ -35,13 +89,13 @@ export default function Navbar() {
       transition={{ duration: 0.6, ease: 'easeOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'py-3 bg-[#0d0419]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl'
+          ? 'py-3 bg-[var(--bg)]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl'
           : 'py-5 bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
         {/* Logo */}
-        <Link to="/" className="flex items-center group">
+        <Link to="/" className="flex items-center group flex-shrink-0">
           <img
             src="/logo.png"
             alt="SoloBeis"
@@ -67,6 +121,11 @@ export default function Navbar() {
           ))}
         </ul>
 
+        {/* Sport toggle — desktop */}
+        <div className="hidden md:block">
+          <SportToggle />
+        </div>
+
         {/* Mobile toggle */}
         <button
           onClick={() => setOpen(!open)}
@@ -84,9 +143,13 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="md:hidden overflow-hidden bg-[#0d0419]/95 backdrop-blur-xl border-t border-white/5"
+            className="md:hidden overflow-hidden bg-[var(--bg)]/95 backdrop-blur-xl border-t border-white/5"
           >
             <div className="px-4 py-4 flex flex-col gap-2">
+              {/* Sport toggle — mobile */}
+              <div className="pb-3 mb-1 border-b border-white/10">
+                <SportToggle mobile />
+              </div>
               {navLinks.map(link => (
                 <Link
                   key={link.href}

@@ -2,8 +2,16 @@
 
 class TeamController {
     public static function index(): void {
-        $db   = Database::getConnection();
-        $stmt = $db->query('SELECT * FROM teams ORDER BY name ASC');
+        $db     = Database::getConnection();
+        $where  = [];
+        $params = [];
+        if (!empty($_GET['sport'])) {
+            $where[] = 'sport = ?';
+            $params[] = $_GET['sport'];
+        }
+        $sql  = 'SELECT * FROM teams' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY name ASC';
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
         $teams = $stmt->fetchAll();
 
         foreach ($teams as &$team) {
@@ -59,8 +67,8 @@ class TeamController {
         $slug = slugify($body['name']);
 
         $stmt = $db->prepare(
-            'INSERT INTO teams (name, slug, city, country, league, division, founded_year, description, logo, primary_color, secondary_color, championships, og_image, manager, phone1, phone2)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO teams (name, slug, city, country, league, division, founded_year, description, logo, primary_color, secondary_color, championships, og_image, manager, phone1, phone2, sport)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
         );
         $stmt->execute([
             $body['name'],
@@ -79,6 +87,7 @@ class TeamController {
             $body['manager'] ?? null,
             $body['phone1'] ?? null,
             $body['phone2'] ?? null,
+            $body['sport'] ?? 'baseball',
         ]);
         $teamId = (int)$db->lastInsertId();
 
@@ -112,7 +121,7 @@ class TeamController {
 
         $fields = [];
         $params = [];
-        $allowed = ['name', 'city', 'country', 'league', 'division', 'founded_year', 'description', 'logo', 'primary_color', 'secondary_color', 'championships', 'featured', 'live_url', 'og_image', 'manager', 'phone1', 'phone2'];
+        $allowed = ['name', 'city', 'country', 'league', 'division', 'founded_year', 'description', 'logo', 'primary_color', 'secondary_color', 'championships', 'featured', 'live_url', 'og_image', 'manager', 'phone1', 'phone2', 'sport'];
         foreach ($allowed as $f) {
             if (array_key_exists($f, $body)) { $fields[] = "{$f} = ?"; $params[] = $body[$f]; }
         }

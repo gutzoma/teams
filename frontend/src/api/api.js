@@ -43,7 +43,7 @@ export const updateBanner  = (id, d)  => api.put(`/banners/${id}`, d)
 export const deleteBanner  = (id)     => api.delete(`/banners/${id}`)
 
 // Teams
-export const getTeams      = ()       => api.get('/teams')
+export const getTeams      = (params) => api.get('/teams', { params })
 export const getTeam       = (id)     => api.get(`/teams/${id}`)
 export const createTeam    = (data)   => api.post('/teams', data)
 export const updateTeam    = (id, d)  => api.put(`/teams/${id}`, d)
@@ -71,6 +71,11 @@ export const importEncounterCsv = (file)  => {
   const form = new FormData()
   form.append('csv', file)
   return api.post('/encounters/import', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+}
+export const updateEncounterCsv = (file)  => {
+  const form = new FormData()
+  form.append('csv', file)
+  return api.post('/encounters/update-scores', form, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
 
 // Products

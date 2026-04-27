@@ -130,4 +130,9 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS `settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 echo "Ensured settings table.\n";
 
+// Multi-league sport support
+addColumnIfMissing($pdo, 'teams',      'sport', "ENUM('baseball','softball') NOT NULL DEFAULT 'baseball'");
+addColumnIfMissing($pdo, 'encounters', 'sport', "ENUM('baseball','softball') NOT NULL DEFAULT 'baseball'");
+echo "Sport columns ready.\n";
+
 echo "Migration complete.\n";

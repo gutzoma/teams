@@ -6,6 +6,7 @@ import Navbar   from '../components/Navbar'
 import Footer   from '../components/Footer'
 import TeamCard from '../components/TeamCard'
 import { getTeams } from '../api/api'
+import { useSport } from '../context/SportContext'
 
 const PAGE_SIZE = 12
 
@@ -13,8 +14,9 @@ export default function Teams() {
   const [search,  setSearch]  = useState('')
   const [visible, setVisible] = useState(PAGE_SIZE)
   const loaderRef = useRef(null)
+  const { sport } = useSport()
 
-  const { data, isLoading } = useQuery({ queryKey: ['teams-list'], queryFn: getTeams })
+  const { data, isLoading } = useQuery({ queryKey: ['teams-list', sport], queryFn: () => getTeams({ sport }) })
   const allTeams = data?.data ?? []
 
   const filtered = useMemo(() => {

@@ -53,6 +53,11 @@ class EncounterController {
             $params[] = $_GET['status'];
         }
 
+        if (!empty($_GET['sport'])) {
+            $where[] = 'e.sport = ?';
+            $params[] = $_GET['sport'];
+        }
+
         $whereSQL = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
         $sql = "SELECT e.*,
@@ -92,8 +97,8 @@ class EncounterController {
 
         $db   = Database::getConnection();
         $stmt = $db->prepare(
-            'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, season, field, field_map_url, game_date, home_score, away_score, status, notes)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, season, field, field_map_url, game_date, home_score, away_score, status, notes, sport)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
         );
         $stmt->execute([
             $body['home_team_id'] ?? null,
@@ -109,6 +114,7 @@ class EncounterController {
             isset($body['away_score']) && $body['away_score'] !== '' ? (int)$body['away_score'] : null,
             $body['status']        ?? 'scheduled',
             $body['notes']         ?? null,
+            $body['sport']         ?? 'baseball',
         ]);
         success(['id' => $db->lastInsertId()], 'Encuentro creado', 201);
     }
@@ -118,7 +124,7 @@ class EncounterController {
         $body = getBody();
         $db   = Database::getConnection();
 
-        $allowed = ['home_team_id','away_team_id','home_team_name','away_team_name','division','season','field','field_map_url','game_date','status','notes'];
+        $allowed = ['home_team_id','away_team_id','home_team_name','away_team_name','division','season','field','field_map_url','game_date','status','notes','sport'];
         $fields  = [];
         $params  = [];
 
@@ -151,6 +157,101 @@ class EncounterController {
         $stmt->execute([$id]);
         if ($stmt->rowCount() === 0) error('Encuentro no encontrado', 404);
         success(null, 'Encuentro eliminado');
+    }
+
+    public static function updateCsv(): void {
+        requireAuth();
+        if (empty($_FILES['csv'])) error('No se envió archivo CSV', 422);
+
+        $file = $_FILES['csv']['tmp_name'];
+        if (!is_readable($file)) error('No se pudo leer el archivo', 500);
+
+        $handle = fopen($file, 'r');
+        $header = fgetcsv($handle);
+        if (!$header) error('CSV vacío o sin encabezados', 422);
+
+        $header = array_map(fn($h) => strtolower(str_replace([' ','-'], '_', trim($h))), $header);
+
+        $db      = Database::getConnection();
+        $updated = 0;
+        $errors  = [];
+        $row     = 1;
+
+        $statusMap = [
+            'completado' => 'completed', 'completed'  => 'completed',
+            'programado' => 'scheduled', 'scheduled'  => 'scheduled',
+            'pospuesto'  => 'postponed', 'postponed'  => 'postponed',
+            'cancelado'  => 'cancelled', 'cancelled'  => 'cancelled',
+        ];
+
+        while (($data = fgetcsv($handle)) !== false) {
+            $row++;
+            if (count(array_filter($data, fn($v) => trim($v) !== '')) === 0) continue;
+
+            $record = array_combine($header, array_pad($data, count($header), ''));
+            if (!$record) { $errors[] = "Fila $row: columnas no coinciden"; continue; }
+
+            // --- Resolve encounter ID ---
+            $id = !empty(trim($record['id'] ?? '')) ? (int)$record['id'] : null;
+
+            if (!$id) {
+                $homeName = trim($record['home_team'] ?? $record['equipo_local'] ?? '');
+                $gameDate = trim($record['game_date'] ?? $record['fecha'] ?? '');
+
+                if (!$homeName || !$gameDate) {
+                    $errors[] = "Fila $row: necesita columna 'id' o ('home_team' + 'game_date')";
+                    continue;
+                }
+
+                $dateOnly  = substr($gameDate, 0, 10);
+                $nameLike  = '%' . strtolower($homeName) . '%';
+                $stmt = $db->prepare("
+                    SELECT e.id FROM encounters e
+                    LEFT JOIN teams ht ON e.home_team_id = ht.id
+                    WHERE DATE(e.game_date) = ?
+                      AND (LOWER(ht.name) LIKE ? OR LOWER(e.home_team_name) LIKE ?)
+                    LIMIT 1
+                ");
+                $stmt->execute([$dateOnly, $nameLike, $nameLike]);
+                $enc = $stmt->fetch();
+
+                if (!$enc) {
+                    $errors[] = "Fila $row: no encontrado (\"$homeName\", $gameDate)";
+                    continue;
+                }
+                $id = (int)$enc['id'];
+            }
+
+            // --- Build SET clause ---
+            $fields = [];
+            $params = [];
+
+            $hs  = trim($record['home_score']      ?? $record['marcador_local']      ?? '');
+            $as_ = trim($record['away_score']       ?? $record['marcador_visitante']  ?? '');
+            if ($hs  !== '') { $fields[] = 'home_score = ?'; $params[] = (int)$hs;  }
+            if ($as_ !== '') { $fields[] = 'away_score = ?'; $params[] = (int)$as_; }
+
+            $rawStatus = strtolower(trim($record['status'] ?? $record['estado'] ?? ''));
+            if ($rawStatus !== '' && isset($statusMap[$rawStatus])) {
+                $fields[] = 'status = ?';
+                $params[] = $statusMap[$rawStatus];
+            }
+
+            $notes = trim($record['notes'] ?? $record['notas'] ?? '');
+            if ($notes !== '') { $fields[] = 'notes = ?'; $params[] = $notes; }
+
+            if (empty($fields)) {
+                $errors[] = "Fila $row (id=$id): sin campos para actualizar";
+                continue;
+            }
+
+            $params[] = $id;
+            $db->prepare('UPDATE encounters SET ' . implode(', ', $fields) . ' WHERE id = ?')->execute($params);
+            $updated++;
+        }
+        fclose($handle);
+
+        success(['updated' => $updated, 'errors' => $errors], "$updated encuentros actualizados");
     }
 
     public static function importCsv(): void {
