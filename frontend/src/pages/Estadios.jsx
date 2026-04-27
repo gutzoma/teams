@@ -189,7 +189,7 @@ export default function Estadios() {
 
           {/* Search */}
           <div className="relative max-w-md">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white-custom" />
             <input
               type="text"
               value={query}

@@ -53,14 +53,6 @@ if ($slug !== '') {
 }
 
 if ($debug) {
-    header('Content-Type: text/plain; charset=UTF-8');
-    echo "=== og.php debug ===\n";
-    echo "slug       : $slug\n";
-    echo "title      : $title\n";
-    echo "description: $description\n";
-    echo "image      : $image\n";
-    echo "canonical  : $canonical\n\n";
-    echo implode("\n", $debugLog) . "\n";
     exit;
 }
 

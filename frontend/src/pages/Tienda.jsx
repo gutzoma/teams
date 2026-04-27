@@ -239,7 +239,7 @@ export default function Tienda() {
         <div className="flex gap-3 flex-wrap">
           {/* Search */}
           <div className="relative flex-1 min-w-[200px]">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white-custom" />
             <input
               type="text"
               value={searchInput}

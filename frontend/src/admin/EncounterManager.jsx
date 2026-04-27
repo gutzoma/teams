@@ -67,7 +67,7 @@ function EncounterForm({ item, teams, onClose }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="glass-card p-6 w-full max-w-2xl my-8"
+        className="glass-card p-4 sm:p-6 w-full max-w-2xl my-8"
       >
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-bold text-white">{isEdit ? 'Editar Encuentro' : 'Nuevo Encuentro'}</h2>
@@ -76,7 +76,7 @@ function EncounterForm({ item, teams, onClose }) {
 
         <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
           {/* Teams */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="form-label">Equipo Local</label>
               <select className="form-select mb-1" {...register('home_team_id')}>
@@ -106,7 +106,7 @@ function EncounterForm({ item, teams, onClose }) {
           </div>
 
           {/* Date + Division + Season */}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="form-label">Fecha y Hora *</label>
               <input type="datetime-local" className="form-input" {...register('game_date', { required: true })} />
@@ -123,7 +123,7 @@ function EncounterForm({ item, teams, onClose }) {
           </div>
 
           {/* Field + Map URL */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="form-label">Campo / Estadio</label>
               <input type="text" className="form-input" placeholder="Yankee Stadium..." {...register('field')} />
@@ -341,7 +341,7 @@ export default function EncounterManager() {
 
         {/* Search by name */}
         <div className="flex-1 min-w-[160px] relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white-custom pointer-events-none" />
           <input
             type="text"
             value={searchFilter}
@@ -408,6 +408,7 @@ export default function EncounterManager() {
                 <div className="h-px flex-1 bg-brand-400/20" />
               </h2>
               <div className="glass-card overflow-hidden">
+                <div className="overflow-x-auto">
                 <table className="data-table">
                   <thead>
                     <tr>
@@ -478,6 +479,7 @@ export default function EncounterManager() {
                     })}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
           ))}

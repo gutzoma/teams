@@ -93,7 +93,7 @@ function PlayerForm({ item, onClose }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="glass-card p-6 w-full max-w-2xl my-8"
+        className="glass-card p-4 sm:p-6 w-full max-w-2xl my-8"
       >
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-bold text-white">{isEdit ? 'Editar Jugador' : 'Nuevo Jugador'}</h2>
@@ -101,7 +101,7 @@ function PlayerForm({ item, onClose }) {
         </div>
 
         <form onSubmit={handleSubmit((d) => mutation.mutate({ ...d, ranking: Number(d.ranking) }))} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="form-label">Equipo</label>
               <select className="form-select" {...register('team_id')}>
@@ -123,7 +123,7 @@ function PlayerForm({ item, onClose }) {
             <input type="tel" className="form-input" placeholder="55 0000 0000" {...register('phone')} />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="form-label">Número</label>
               <input type="number" className="form-input" {...register('number')} />
@@ -141,7 +141,7 @@ function PlayerForm({ item, onClose }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="form-label">Fecha Nacimiento</label>
               <input type="date" className="form-input" {...register('birth_date')} />
@@ -156,7 +156,7 @@ function PlayerForm({ item, onClose }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="form-label">Bateo</label>
               <select className="form-select" {...register('bat_side')}>
@@ -277,7 +277,7 @@ export default function PlayerManager() {
       <div className="glass-card p-6">
         <div className="mb-5 flex flex-wrap gap-3">
           <div className="relative flex-1 min-w-[180px] max-w-xs">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white-custom" />
             <input
               type="text"
               value={searchQuery}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ChevronDown } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 
 const navLinks = [
   { label: 'Inicio',      href: '/' },
@@ -13,8 +13,8 @@ const navLinks = [
 ]
 
 export default function Navbar() {
-  const [open,      setOpen]      = useState(false)
-  const [scrolled,  setScrolled]  = useState(false)
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
@@ -23,7 +23,10 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => { setOpen(false) }, [location])
+  useEffect(() => {
+    setOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' }) // 👈 desplaza al inicio al cambiar de ruta
+  }, [location])
 
   return (
     <motion.nav
@@ -31,7 +34,9 @@ export default function Navbar() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? 'py-3 bg-[#050a14]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl' : 'py-5 bg-transparent'
+        scrolled
+          ? 'py-3 bg-[#050a14]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl'
+          : 'py-5 bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">

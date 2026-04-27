@@ -15,6 +15,26 @@ function TeamForm({ item, onClose }) {
   // venue comes as `item.venue` from list endpoint, or `item.venues[0]` from detail endpoint
   const venue = item?.venue ?? item?.venues?.[0] ?? null
 
+  const { data: allTeamsData } = useQuery({ queryKey: ['admin-teams'], queryFn: getTeams })
+  const existingVenues = (allTeamsData?.data ?? []).reduce((acc, t) => {
+    if (t.venue?.name && !acc.find(v => v.name === t.venue.name)) acc.push(t.venue)
+    return acc
+  }, [])
+
+  const fillVenue = (venueName) => {
+    const v = existingVenues.find(v => v.name === venueName)
+    if (!v) return
+    setValue('venue_name',     v.name         ?? '')
+    setValue('venue_city',     v.city         ?? '')
+    setValue('venue_country',  v.country      ?? '')
+    setValue('venue_capacity', v.capacity     ?? '')
+    setValue('venue_surface',  v.surface      ?? 'natural')
+    setValue('venue_year',     v.opened_year  ?? '')
+    setValue('venue_desc',     v.description  ?? '')
+    setValue('venue_image',    v.image        ?? '')
+    setValue('venue_map_url',  v.map_url      ?? '')
+  }
+
   const { register, handleSubmit, setValue, watch } = useForm({
     defaultValues: {
       name:            item?.name            ?? '',
@@ -153,7 +173,7 @@ function TeamForm({ item, onClose }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="glass-card p-6 w-full max-w-2xl my-8"
+        className="glass-card p-4 sm:p-6 w-full max-w-2xl my-8"
       >
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-bold text-white">{isEdit ? 'Editar Equipo' : 'Nuevo Equipo'}</h2>
@@ -203,7 +223,7 @@ function TeamForm({ item, onClose }) {
                 <label className="form-label">Nombre del Equipo *</label>
                 <input type="text" className="form-input" {...register('name', { required: true })} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="form-label">Ciudad</label>
                   <input type="text" className="form-input" {...register('city')} />
@@ -213,7 +233,7 @@ function TeamForm({ item, onClose }) {
                   <input type="text" className="form-input" {...register('country')} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="form-label">Liga</label>
                   <input type="text" className="form-input" placeholder="American League..." {...register('league')} />
@@ -223,7 +243,7 @@ function TeamForm({ item, onClose }) {
                   <input type="text" className="form-input" placeholder="AL East..." {...register('division')} />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="form-label">Año Fundación</label>
                   <input type="number" className="form-input" {...register('founded_year')} />
@@ -295,7 +315,7 @@ function TeamForm({ item, onClose }) {
                     <label className="form-label">Manager</label>
                     <input type="text" className="form-input" placeholder="Nombre del gerente" {...register('manager')} />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="form-label">Teléfono 1</label>
                       <input type="tel" className="form-input" placeholder="55 0000 0000" {...register('phone1')} />
@@ -312,11 +332,33 @@ function TeamForm({ item, onClose }) {
 
           {tab === 'venue' && (
             <>
+              {/* Selector de estadio existente */}
+              {existingVenues.length > 0 && (
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <label className="form-label">Copiar datos de estadio existente</label>
+                  <select
+                    className="form-select"
+                    defaultValue=""
+                    onChange={e => fillVenue(e.target.value)}
+                  >
+                    <option value="">— Seleccionar para autocompletar —</option>
+                    {existingVenues.map(v => (
+                      <option key={v.name} value={v.name}>
+                        {v.name}{v.city ? ` · ${v.city}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-white/30 text-xs mt-1.5">
+                    Selecciona para rellenar los campos automáticamente. Puedes editar los datos después.
+                  </p>
+                </div>
+              )}
+
               <div>
                 <label className="form-label">Nombre del Estadio</label>
                 <input type="text" className="form-input" {...register('venue_name')} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="form-label">Ciudad</label>
                   <input type="text" className="form-input" {...register('venue_city')} />
@@ -326,7 +368,7 @@ function TeamForm({ item, onClose }) {
                   <input type="text" className="form-input" {...register('venue_country')} />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="form-label">Capacidad</label>
                   <input type="number" className="form-input" {...register('venue_capacity')} />
@@ -516,7 +558,7 @@ export default function TeamManager() {
       </div>
 
       <div className="relative mb-6">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white-custom pointer-events-none" />
         <input
           type="text"
           placeholder="Buscar por nombre, ciudad, país o liga..."
