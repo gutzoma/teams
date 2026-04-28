@@ -193,13 +193,13 @@ function EncounterForm({ item, teams, onClose, sport }) {
   )
 }
 
-function CsvImport({ onClose }) {
+function CsvImport({ onClose, sport }) {
   const qc    = useQueryClient()
   const [file, setFile] = useState(null)
   const [result, setResult] = useState(null)
 
   const mutation = useMutation({
-    mutationFn: importEncounterCsv,
+    mutationFn: (f) => importEncounterCsv(f, sport),
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ['admin-encounters'] })
       qc.invalidateQueries({ queryKey: ['encounters-public'] })
@@ -590,7 +590,7 @@ export default function EncounterManager() {
             sport={adminSport}
           />
         )}
-        {showCsv && <CsvImport onClose={() => setShowCsv(false)} />}
+        {showCsv && <CsvImport onClose={() => setShowCsv(false)} sport={adminSport} />}
         {showUpdateCsv && <CsvUpdateScores onClose={() => setShowUpdateCsv(false)} />}
       </AnimatePresence>
     </div>

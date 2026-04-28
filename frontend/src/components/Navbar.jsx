@@ -18,33 +18,32 @@ const SPORTS = [
   { key: 'softball', emoji: '🥎', label: 'Softball' },
 ]
 
-function SportToggle({ mobile = false }) {
+function SportToggle({ bar = false }) {
   const { sport, setSport } = useSport()
 
-  if (mobile) {
+  if (bar) {
+    // Compact emoji-only pill for the mobile top bar
     return (
-      <div>
-        <p className="text-white/30 text-[10px] font-bold uppercase tracking-widest mb-2 px-0.5">Liga activa</p>
-        <div className="grid grid-cols-2 gap-2">
-          {SPORTS.map(({ key, emoji, label }) => (
-            <button
-              key={key}
-              onClick={() => setSport(key)}
-              className={`flex flex-col items-center gap-1.5 py-3 rounded-xl font-bold transition-all duration-200 ${
-                sport === key
-                  ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30'
-                  : 'bg-white/5 text-white/40 border border-white/10 hover:text-white/70'
-              }`}
-            >
-              <span className="text-2xl leading-none">{emoji}</span>
-              <span className="text-xs">{label}</span>
-            </button>
-          ))}
-        </div>
+      <div className="flex items-center p-0.5 rounded-full bg-white/5 border border-white/10" title="Cambiar liga">
+        {SPORTS.map(({ key, emoji, label }) => (
+          <button
+            key={key}
+            onClick={() => setSport(key)}
+            title={label}
+            className={`flex items-center justify-center w-8 h-8 rounded-full text-base transition-all duration-300 ${
+              sport === key
+                ? 'bg-brand-600 shadow-lg shadow-brand-600/40'
+                : 'text-white/40 hover:text-white/70'
+            }`}
+          >
+            {emoji}
+          </button>
+        ))}
       </div>
     )
   }
 
+  // Desktop: pill with emoji + label
   return (
     <div className="flex items-center p-0.5 rounded-full bg-white/5 border border-white/10" title="Cambiar liga">
       {SPORTS.map(({ key, emoji, label }) => (
@@ -121,18 +120,19 @@ export default function Navbar() {
           ))}
         </ul>
 
-        {/* Sport toggle — desktop */}
+        {/* Sport toggle — desktop full / mobile compact (always visible) */}
         <div className="hidden md:block">
           <SportToggle />
         </div>
-
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setOpen(!open)}
-          className="md:hidden p-2 text-white/80 hover:text-white"
-        >
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <SportToggle bar />
+          <button
+            onClick={() => setOpen(!open)}
+            className="p-2 text-white/80 hover:text-white"
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -146,10 +146,6 @@ export default function Navbar() {
             className="md:hidden overflow-hidden bg-[var(--bg)]/95 backdrop-blur-xl border-t border-white/5"
           >
             <div className="px-4 py-4 flex flex-col gap-2">
-              {/* Sport toggle — mobile */}
-              <div className="pb-3 mb-1 border-b border-white/10">
-                <SportToggle mobile />
-              </div>
               {navLinks.map(link => (
                 <Link
                   key={link.href}

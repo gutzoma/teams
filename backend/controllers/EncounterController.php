@@ -267,6 +267,10 @@ class EncounterController {
 
         $header = array_map(fn($h) => strtolower(str_replace([' ','-'], '_', trim($h))), $header);
 
+        $sport = in_array($_POST['sport'] ?? '', ['baseball','softball'])
+            ? $_POST['sport']
+            : 'baseball';
+
         $db       = Database::getConnection();
         $inserted = 0;
         $errors   = [];
@@ -294,9 +298,12 @@ class EncounterController {
             $awayId   = $teamMap[strtolower($awayName)] ?? null;
 
             try {
+                $rowSport = trim($record['sport'] ?? '');
+                $rowSport = in_array($rowSport, ['baseball','softball']) ? $rowSport : $sport;
+
                 $db->prepare(
-                    'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, season, field, field_map_url, game_date, status)
-                     VALUES (?,?,?,?,?,?,?,?,?,?)'
+                    'INSERT INTO encounters (home_team_id, away_team_id, home_team_name, away_team_name, division, season, field, field_map_url, game_date, status, sport)
+                     VALUES (?,?,?,?,?,?,?,?,?,?,?)'
                 )->execute([
                     $homeId,
                     $awayId,
@@ -308,6 +315,7 @@ class EncounterController {
                     trim($record['field_map_url'] ?? $record['url_mapa'] ?? '') ?: null,
                     $gameDate,
                     'scheduled',
+                    $rowSport,
                 ]);
                 $inserted++;
             } catch (Exception $e) {

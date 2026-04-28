@@ -67,9 +67,10 @@ export const getEncounters     = (params) => api.get('/encounters', { params })
 export const createEncounter   = (data)   => api.post('/encounters', data)
 export const updateEncounter   = (id, d)  => api.put(`/encounters/${id}`, d)
 export const deleteEncounter   = (id)     => api.delete(`/encounters/${id}`)
-export const importEncounterCsv = (file)  => {
+export const importEncounterCsv = (file, sport = 'baseball')  => {
   const form = new FormData()
   form.append('csv', file)
+  form.append('sport', sport)
   return api.post('/encounters/import', form, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
 export const updateEncounterCsv = (file)  => {
