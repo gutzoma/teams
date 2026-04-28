@@ -9,6 +9,7 @@ import Teams      from './pages/Teams'
 import TeamDetail   from './pages/TeamDetail'
 import Encuentros   from './pages/Encuentros'
 import Estadios     from './pages/Estadios'
+import Standing     from './pages/Standing'
 import Login        from './admin/Login'
 import Dashboard  from './admin/Dashboard'
 import NewsManager   from './admin/NewsManager'
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/:slug" element={<TeamDetail />} />
         <Route path="/encuentros"    element={<Encuentros />} />
         <Route path="/estadios"      element={<Estadios />} />
+        <Route path="/standings"     element={<Standing />} />
         <Route path="/tienda"        element={<Tienda />} />
         <Route path="/tienda/:slug"  element={<ProductDetail />} />
 

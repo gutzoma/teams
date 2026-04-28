@@ -44,6 +44,7 @@ require_once __DIR__ . '/controllers/AdvertisementController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/SettingsController.php';
 require_once __DIR__ . '/controllers/GalleryController.php';
+require_once __DIR__ . '/controllers/StandingController.php';
 
 // Ajuste: eliminar correctamente el prefijo /backend/api
 $uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -165,6 +166,11 @@ try {
         case 'upload':
             if ($method === 'POST') { UploadController::upload(); break; }
             error('Método no permitido en upload', 405);
+            break;
+
+        case 'standings':
+            if ($method === 'GET') { StandingController::index(); break; }
+            error('Ruta no encontrada', 404);
             break;
 
         case 'admin':

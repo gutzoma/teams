@@ -79,6 +79,9 @@ export const updateEncounterCsv = (file)  => {
   return api.post('/encounters/update-scores', form, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
 
+// Standings
+export const getStandings = (params) => api.get('/standings', { params })
+
 // Products
 export const getProducts         = (params) => api.get('/products', { params })
 export const getProduct          = (slug)   => api.get(`/products/${slug}`)
