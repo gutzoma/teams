@@ -182,9 +182,9 @@ export default function Estadios() {
         />
         <div className="max-w-7xl mx-auto px-6 relative">
           <div className="w-10 h-1 rounded-full bg-brand-500 mb-3" />
-          <h1 className="font-display text-5xl md:text-6xl text-white leading-none mb-2">ESTADIOS</h1>
+          <h1 className="font-display text-5xl md:text-6xl text-white leading-none mb-2">Campos</h1>
           <p className="text-white/40 text-sm mb-8">
-            Sedes de los equipos de SoloBeis
+            Sedes de los equipos de la liga
           </p>
 
           {/* Search */}

@@ -10,7 +10,7 @@ const navLinks = [
   { label: 'Equipos',     href: '/equipos' },
   { label: 'Encuentros',  href: '/encuentros' },
   { label: 'Standings',   href: '/standings' },
-  { label: 'Estadios',    href: '/estadios' },
+  { label: 'Campos',    href: '/estadios' },
   { label: 'Tienda',      href: '/tienda' },
 ]
 

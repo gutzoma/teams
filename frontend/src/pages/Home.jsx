@@ -85,8 +85,7 @@ export default function Home() {
   const banners    = bannersData?.data ?? []
   const events     = eventsData?.data ?? []
 
-  const featuredTeams = allTeams.filter(t => t.featured == 1)
-  const teams = featuredTeams.length > 0 ? featuredTeams : allTeams
+  const teams = allTeams.filter(t => t.featured == 1)
 
   useEffect(() => {
     // GSAP hero text reveal
@@ -226,8 +225,8 @@ export default function Home() {
 
         <div className="max-w-4xl mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
-            <AnimatedCounter end={100}    label="Equipos Zumpango" suffix="+" />
-            <AnimatedCounter end={1000}   label="Juegos por Temporada" />
+            <AnimatedCounter end={130}    label="Equipos Zumpango" suffix="+" />
+            <AnimatedCounter end={2500}   label="Juegos por Temporada" />
             {/* <AnimatedCounter end={27}    label="Series Mundiales NYY" /> */}
             <AnimatedCounter end={2026}  label="Temporada Actual" />
           </div>
@@ -246,7 +245,7 @@ export default function Home() {
               <TeamCard key={team.id} team={team} index={i} />
             ))}
           </div>
-          {allTeams.length > 6 && (
+          {teams.length > 6 && (
             <div className="text-center">
               <Link to="/equipos" className="btn-outline">Ver todos los equipos</Link>
             </div>

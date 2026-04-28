@@ -213,7 +213,7 @@ export default function Standing() {
           className="glass-card p-4 mb-8 flex flex-wrap gap-3 items-center"
         >
           <div className="flex-1 min-w-[180px] relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white-custom pointer-events-none" />
             <input
               type="text" value={divSearch}
               onChange={e => { setDivSearch(e.target.value); setDivFilter('') }}
