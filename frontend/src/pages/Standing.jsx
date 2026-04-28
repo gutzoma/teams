@@ -6,6 +6,7 @@ import Navbar  from '../components/Navbar'
 import Footer  from '../components/Footer'
 import { getStandings, getEncounters } from '../api/api'
 import { useSport } from '../context/SportContext'
+import ShareButton from '../components/ShareButton'
 
 function PctBar({ pct }) {
   const pctInt = Math.round(pct * 100)
@@ -202,6 +203,9 @@ export default function Standing() {
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="text-white/40 mt-4 text-lg max-w-xl">
             Tabla de posiciones por división. Haz clic en un equipo para ver su historial de juegos.
           </motion.p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-5">
+            <ShareButton title="Standings — SoloBeis" text="Mira la tabla de posiciones de la liga en SoloBeis" />
+          </motion.div>
         </div>
       </div>
 

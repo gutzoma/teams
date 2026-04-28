@@ -13,7 +13,7 @@ RewriteRule ^ - [L]
 #    (URLs de un solo segmento que no sean rutas reservadas)
 # ---------------------------------------------------------------
 RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|facebookbot|twitterbot|LinkedInBot|WhatsApp|TelegramBot|Discordbot|Slackbot|Googlebot|bingbot|Applebot|DuckDuckBot|Pinterestbot|Snapchat) [NC]
-RewriteCond %{REQUEST_URI} !^/(api|admin|noticias|equipos|encuentros|estadios|tienda|uploads|assets)(/|$) [NC]
+RewriteCond %{REQUEST_URI} !^/(api|admin|noticias|equipos|estadios|tienda|uploads|assets)(/|$) [NC]
 RewriteRule ^([^/]+)/?$ og.php?slug=$1 [L,QSA]
 
 # ---------------------------------------------------------------

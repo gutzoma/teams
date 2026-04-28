@@ -7,13 +7,20 @@ $slug = $_SERVER['TEAM_SLUG'] ?? $_GET['slug'] ?? '';
 
 $title       = 'SoloBeis - El Béisbol en Tu Idioma';
 $description = 'Noticias, equipos, jugadores y eventos del mundo del béisbol.';
-$image       = 'https://solobeis.com/logosb.png';
+$image       = 'logosb.png';
 $canonical   = 'https://solobeis.com/' . $slug;
-$web   = 'https://solobeis.com';
+$web   = 'https://solobeis.com/';
 
 $debug = isset($_GET['debug']) && $_GET['debug'] === '1';
 $debugLog = [];
 
+if ($slug === 'encuentros') {
+$title       = 'SoloBeis - El Béisbol en Tu Idioma';
+$description = 'No te pierdas los juegos de la semana busca a tu equipo favorito.';
+$image       = 'encuentros.png';
+$canonical   = 'https://solobeis.com/' . $slug;
+$web   = 'https://solobeis.com/';
+}else{
 if ($slug !== '') {
     try {
         $host = getenv('DB_HOST') ?: 'localhost';
@@ -51,10 +58,8 @@ if ($slug !== '') {
 } else {
     if ($debug) $debugLog[] = "No slug provided";
 }
-
-if ($debug) {
-    exit;
 }
+
 
 function e(string $s): string {
     return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');

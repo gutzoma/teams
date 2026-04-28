@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, X, ChevronLeft, ChevronRight, ExternalLink, ShoppingBag, SlidersHorizontal, Star } from 'lucide-react'
+import ShareButton from '../components/ShareButton'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { getProducts, getProductCategories, getBanners } from '../api/api'
@@ -226,7 +227,8 @@ export default function Tienda() {
           <div className="mb-6">
             <div className="w-10 h-1 rounded-full bg-brand-500 mb-3" />
             <h1 className="font-display text-5xl md:text-6xl text-white leading-none mb-2">TIENDA</h1>
-            <p className="text-white/40 text-sm">Productos oficiales SoloBeis</p>
+            <p className="text-white/40 text-sm mb-4">Productos oficiales SoloBeis</p>
+            <ShareButton title="Tienda — SoloBeis" text="Checa los productos oficiales de SoloBeis" />
           </div>
 
           {/* Banner carousel */}

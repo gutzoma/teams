@@ -288,3 +288,7 @@ height: 21rem !important;
 .text-editor-custom{
   color: #052c59 !important;
 }
+.span-custom{
+  font-size: 12px !important;
+  display: flex !important;
+}

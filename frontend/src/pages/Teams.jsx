@@ -7,6 +7,7 @@ import Footer   from '../components/Footer'
 import TeamCard from '../components/TeamCard'
 import { getTeams } from '../api/api'
 import { useSport } from '../context/SportContext'
+import ShareButton from '../components/ShareButton'
 
 const PAGE_SIZE = 12
 
@@ -77,6 +78,9 @@ export default function Teams() {
           >
             Explora todos los equipos, su historia, estadio y roster de jugadores.
           </motion.p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-5">
+            <ShareButton title="Equipos — SoloBeis" text="Mira todos los equipos de la liga en SoloBeis" />
+          </motion.div>
         </div>
       </div>
 

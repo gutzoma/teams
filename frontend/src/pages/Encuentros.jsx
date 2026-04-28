@@ -7,6 +7,7 @@ import Navbar  from '../components/Navbar'
 import Footer  from '../components/Footer'
 import { getEncounters } from '../api/api'
 import { useSport } from '../context/SportContext'
+import ShareButton from '../components/ShareButton'
 
 const isDescansa = (enc) => {
   const away  = (enc.away_display  ?? enc.away_team_name  ?? '').toLowerCase().trim()
@@ -296,6 +297,9 @@ export default function Encuentros() {
           >
             Juegos de la semana organizados por división y Resultados de juegos anteriores.
           </motion.p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-5">
+            <ShareButton title="Encuentros — SoloBeis" text="Mira el calendario de juegos de la liga en SoloBeis" />
+          </motion.div>
         </div>
       </div>
 

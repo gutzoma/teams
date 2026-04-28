@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { Search, X, MapPin, Users, Calendar, Layers, ExternalLink, Landmark } from 'lucide-react'
+import ShareButton from '../components/ShareButton'
 import { getTeams } from '../api/api'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -65,8 +66,7 @@ function VenueCard({ venue, teams, index }) {
               rel="noopener noreferrer"
               className="flex-shrink-0 p-1.5 rounded-lg text-white/30 hover:text-brand-400 hover:bg-brand-600/10 transition-colors"
               title="Ver en Google Maps"
-            >
-              <ExternalLink size={15} />
+            ><span className='span-custom'>Ubicacion <ExternalLink size={15} /></span> 
             </a>
           )}
         </div>
@@ -183,9 +183,12 @@ export default function Estadios() {
         <div className="max-w-7xl mx-auto px-6 relative">
           <div className="w-10 h-1 rounded-full bg-brand-500 mb-3" />
           <h1 className="font-display text-5xl md:text-6xl text-white leading-none mb-2">Campos</h1>
-          <p className="text-white/40 text-sm mb-8">
+          <p className="text-white/40 text-sm mb-4">
             Sedes de los equipos de la liga
           </p>
+          <div className="mb-8">
+            <ShareButton title="Campos — SoloBeis" text="Mira los estadios y campos de la liga en SoloBeis" />
+          </div>
 
           {/* Search */}
           <div className="relative max-w-md">
