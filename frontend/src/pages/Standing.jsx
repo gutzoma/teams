@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, X, Trophy, ChevronDown, ChevronUp, MapPin } from 'lucide-react'
+import { Search, X, Trophy, ChevronDown, ChevronUp, MapPin, Ghost } from 'lucide-react'
 import Navbar  from '../components/Navbar'
 import Footer  from '../components/Footer'
 import { getStandings, getEncounters } from '../api/api'
@@ -301,45 +301,53 @@ export default function Standing() {
                         </thead>
                         <tbody>
                           {rows.map((team, idx) => {
-                            const rowKey  = `${div}||${team.team_id ?? team.team_name}`
-                            const isFirst = idx === 0
-                            const isOpen  = expandedKey === rowKey
-                            const canExpand = !!team.team_id
+                            const rowKey    = `${div}||${team.team_id ?? team.team_name}`
+                            const isPhantom = !!team.is_phantom
+                            const isFirst   = idx === 0 && !isPhantom
+                            const isOpen    = expandedKey === rowKey
+                            const canExpand = !!team.team_id && !isPhantom
 
                             return (
                               <>
                                 <tr
                                   key={rowKey}
-                                  className={`border-b border-white/5 transition-colors ${
-                                    isFirst ? 'bg-brand-600/5' : ''
-                                  } ${canExpand ? 'cursor-pointer hover:bg-white/3' : ''} ${
-                                    isOpen ? 'bg-white/5' : ''
-                                  }`}
+                                  className={`border-b transition-colors ${
+                                    isPhantom
+                                      ? 'border-dashed border-white/5 opacity-50'
+                                      : 'border-white/5'
+                                  } ${isFirst ? 'bg-brand-600/5' : ''} ${
+                                    canExpand ? 'cursor-pointer hover:bg-white/3' : ''
+                                  } ${isOpen ? 'bg-white/5' : ''}`}
                                   onClick={() => canExpand && toggleTeam(rowKey)}
                                 >
                                   {/* Position */}
                                   <td className="px-4 py-3 text-center">
-                                    {isFirst
-                                      ? <Trophy size={14} className="text-amber-400 mx-auto" />
-                                      : <span className="text-white/30 text-xs">{idx + 1}</span>
+                                    {isPhantom
+                                      ? <Ghost size={14} className="text-white/20 mx-auto" />
+                                      : isFirst
+                                        ? <Trophy size={14} className="text-amber-400 mx-auto" />
+                                        : <span className="text-white/30 text-xs">{idx + 1}</span>
                                     }
                                   </td>
 
                                   {/* Team */}
                                   <td className="px-4 py-3">
                                     <div className="flex items-center gap-3">
-                                      {team.team_logo
-                                        ? <img src={team.team_logo} alt={team.team_name} className="w-7 h-7 object-contain flex-shrink-0" />
-                                        : (
-                                          <div
-                                            className="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold text-white"
-                                            style={{ background: team.team_color ? `#${team.team_color}` : 'rgba(255,255,255,0.1)' }}
-                                          >
-                                            {team.team_name.charAt(0)}
-                                          </div>
-                                        )
-                                      }
-                                      <span className={`font-semibold ${isFirst ? 'text-white' : 'text-white/80'}`}>
+                                      {isPhantom ? (
+                                        <div className="w-7 h-7 rounded-full flex-shrink-0 border border-dashed border-white/15 flex items-center justify-center">
+                                          <Ghost size={13} className="text-white/20" />
+                                        </div>
+                                      ) : team.team_logo ? (
+                                        <img src={team.team_logo} alt={team.team_name} className="w-7 h-7 object-contain flex-shrink-0" />
+                                      ) : (
+                                        <div
+                                          className="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold text-white"
+                                          style={{ background: team.team_color ? `#${team.team_color}` : 'rgba(255,255,255,0.1)' }}
+                                        >
+                                          {team.team_name.charAt(0)}
+                                        </div>
+                                      )}
+                                      <span className={`${isPhantom ? 'italic text-white/30' : `font-semibold ${isFirst ? 'text-white' : 'text-white/80'}`}`}>
                                         {team.team_name}
                                       </span>
                                       {isFirst && (
@@ -357,7 +365,19 @@ export default function Standing() {
 
                                   <td className="px-4 py-3 text-center text-white/50">{team.played}</td>
                                   <td className="px-4 py-3 text-center font-bold text-green-400">{team.wins}</td>
-                                  <td className="px-4 py-3 text-center font-bold text-red-400">{team.losses}</td>
+                                  <td className="px-4 py-3 text-center">
+                                    <div className="flex items-center justify-center gap-1">
+                                      <span className="font-bold text-red-400">{team.losses}</span>
+                                      {team.no_played > 0 && (
+                                        <span
+                                          title={`${team.no_played} juego${team.no_played !== 1 ? 's' : ''} no jugado${team.no_played !== 1 ? 's' : ''}`}
+                                          className="text-[9px] font-bold px-1 py-0.5 rounded bg-white/5 border border-white/10 text-white/30 leading-none"
+                                        >
+                                          NJ
+                                        </span>
+                                      )}
+                                    </div>
+                                  </td>
                                   <td className="px-4 py-3 text-center text-amber-400/70">{team.postponed}</td>
                                   <td className="px-4 py-3"><PctBar pct={team.pct} /></td>
                                 </tr>

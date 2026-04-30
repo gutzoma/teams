@@ -15,109 +15,194 @@ class StandingController {
             $where[] = 'e.season = ?';
             $params[] = $_GET['season'];
         }
-        if (!empty($_GET['division'])) {
-            $where[] = 'e.division = ?';
-            $params[] = $_GET['division'];
-        }
-
-        $whereSQL = 'WHERE ' . implode(' AND ', $where);
 
         $sql = "SELECT e.home_team_id, e.away_team_id,
                        e.home_team_name, e.away_team_name,
                        e.home_score, e.away_score,
                        e.status, e.division,
-                       ht.name AS home_name, ht.logo AS home_logo, ht.slug AS home_slug, ht.primary_color AS home_color,
-                       at.name AS away_name, at.logo AS away_logo, at.slug AS away_slug, at.primary_color AS away_color
+                       ht.name AS home_name, ht.logo AS home_logo, ht.slug AS home_slug,
+                       ht.primary_color AS home_color, ht.division AS home_reg_div,
+                       at.name AS away_name, at.logo AS away_logo, at.slug AS away_slug,
+                       at.primary_color AS away_color, at.division AS away_reg_div
                 FROM encounters e
                 LEFT JOIN teams ht ON e.home_team_id = ht.id
                 LEFT JOIN teams at ON e.away_team_id = at.id
-                $whereSQL";
+                WHERE " . implode(' AND ', $where);
 
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
         $encounters = $stmt->fetchAll();
 
-        $teams = [];
+        // ── helpers ──────────────────────────────────────────────────────────
+        $isDescansa = fn($name) =>
+            strtolower(trim($name ?? '')) === 'descansa';
 
-        $key = fn($div, $id, $name) =>
-            $div . '||' . ($id ?: 'n:' . strtolower(trim($name ?? '')));
+        $isPhantom = fn($id, $name) =>
+            !$id && !$isDescansa($name) && trim($name ?? '') === '';
 
-        $ensure = function($k, $div, $id, $name, $logo, $slug, $color) use (&$teams) {
-            if (!isset($teams[$k])) {
-                $teams[$k] = [
-                    'team_id'    => $id,
-                    'team_name'  => $name ?: '—',
-                    'team_logo'  => $logo,
-                    'team_slug'  => $slug,
-                    'team_color' => $color,
-                    'division'   => $div,
-                    'wins'       => 0,
-                    'losses'     => 0,
-                    'postponed'  => 0,
+        $makeKey = fn($id, $name) =>
+            $id ? "id:{$id}" : "n:" . strtolower(trim($name ?? ''));
+
+        // ── accumulator ──────────────────────────────────────────────────────
+        $acc = [];
+
+        $ensure = function(
+            string $key, $id, string $name, $logo, $slug, $color, string $regDiv,
+            bool $phantom = false, string $phantomDiv = ''
+        ) use (&$acc) {
+            if (!isset($acc[$key])) {
+                $acc[$key] = [
+                    'team_id'     => $id,
+                    'team_name'   => $phantom ? 'Equipo aún no registrado' : ($name ?: '—'),
+                    'team_logo'   => $logo,
+                    'team_slug'   => $slug,
+                    'team_color'  => $color,
+                    'reg_div'     => $regDiv,
+                    'wins'        => 0,
+                    'losses'      => 0,
+                    'postponed'   => 0,
+                    'no_played'   => 0,
+                    'is_phantom'  => $phantom,
+                    'phantom_div' => $phantomDiv,
                 ];
             }
         };
 
+        // ── process encounters ────────────────────────────────────────────────
         foreach ($encounters as $enc) {
-            $div      = $enc['division'] ?: 'Sin División';
+            $encDiv   = $enc['division'] ?: 'Sin División';
             $homeId   = $enc['home_team_id'];
             $awayId   = $enc['away_team_id'];
-            $homeName = $enc['home_name'] ?? $enc['home_team_name'] ?? '';
-            $awayName = $enc['away_name'] ?? $enc['away_team_name'] ?? '';
+            $homeName = trim($enc['home_name'] ?? $enc['home_team_name'] ?? '');
+            $awayName = trim($enc['away_name'] ?? $enc['away_team_name'] ?? '');
 
-            if (!$homeId && !trim($homeName)) continue;
-            $isDescansa = strtolower(trim($awayName)) === 'descansa';
+            $homeDesc    = $isDescansa($homeName);
+            $awayDesc    = $isDescansa($awayName);
+            $homePhantom = $isPhantom($homeId, $homeName);
+            $awayPhantom = $isPhantom($awayId, $awayName);
 
-            $hk = $key($div, $homeId, $homeName);
-            $ensure($hk, $div, $homeId, $homeName, $enc['home_logo'], $enc['home_slug'], $enc['home_color']);
+            if (($homeDesc || $homePhantom) && ($awayDesc || $awayPhantom)) continue;
+            if ($homeDesc && $awayDesc) continue;
+
+            $homeRegDiv = $enc['home_reg_div'] ?: $encDiv;
+            $awayRegDiv = $enc['away_reg_div'] ?: $encDiv;
+
+            $hk = $homeDesc ? null :
+                  ($homePhantom ? "phantom:{$encDiv}" : $makeKey($homeId, $homeName));
+            $ak = $awayDesc  ? null :
+                  ($awayPhantom ? "phantom:{$encDiv}" : $makeKey($awayId, $awayName));
+
+            if ($hk) {
+                $ensure($hk, $homeId, $homeName,
+                    $enc['home_logo'], $enc['home_slug'], $enc['home_color'],
+                    $homePhantom ? $encDiv : $homeRegDiv,
+                    $homePhantom, $encDiv);
+            }
+            if ($ak) {
+                $ensure($ak, $awayId, $awayName,
+                    $enc['away_logo'], $enc['away_slug'], $enc['away_color'],
+                    $awayPhantom ? $encDiv : $awayRegDiv,
+                    $awayPhantom, $encDiv);
+            }
 
             if ($enc['status'] === 'postponed') {
-                $teams[$hk]['postponed']++;
-                if (!$isDescansa && ($awayId || trim($awayName))) {
-                    $ak = $key($div, $awayId, $awayName);
-                    $ensure($ak, $div, $awayId, $awayName, $enc['away_logo'], $enc['away_slug'], $enc['away_color']);
-                    $teams[$ak]['postponed']++;
-                }
+                if ($hk) $acc[$hk]['postponed']++;
+                if ($ak) $acc[$ak]['postponed']++;
                 continue;
             }
 
-            // completed
-            if ($isDescansa || (!$awayId && !trim($awayName))) continue;
-
-            $ak = $key($div, $awayId, $awayName);
-            $ensure($ak, $div, $awayId, $awayName, $enc['away_logo'], $enc['away_slug'], $enc['away_color']);
-
-            $hs = (int)$enc['home_score'];
-            $as = (int)$enc['away_score'];
-
-            if ($hs > $as) {
-                $teams[$hk]['wins']++;
-                $teams[$ak]['losses']++;
-            } elseif ($as > $hs) {
-                $teams[$ak]['wins']++;
-                $teams[$hk]['losses']++;
+            if ($hk) {
+                if ($homePhantom) {
+                    $acc[$hk]['losses']++;
+                } elseif ($awayPhantom || $awayDesc || !$ak) {
+                    $acc[$hk]['wins']++;
+                } else {
+                    $hs = (int)$enc['home_score'];
+                    $as = (int)$enc['away_score'];
+                    if ($hs > $as)      $acc[$hk]['wins']++;
+                    elseif ($hs < $as)  $acc[$hk]['losses']++;
+                }
+            }
+            if ($ak) {
+                if ($awayPhantom) {
+                    $acc[$ak]['losses']++;
+                } elseif ($homePhantom || $homeDesc || !$hk) {
+                    $acc[$ak]['wins']++;
+                } else {
+                    $hs = (int)$enc['home_score'];
+                    $as = (int)$enc['away_score'];
+                    if ($as > $hs)      $acc[$ak]['wins']++;
+                    elseif ($as < $hs)  $acc[$ak]['losses']++;
+                }
             }
         }
 
-        // Compute played + pct
-        $rows = array_map(function($t) {
-            $played    = $t['wins'] + $t['losses'];
-            $t['played'] = $played;
-            $t['pct']    = $played > 0 ? round($t['wins'] / $played, 3) : 0.0;
-            return $t;
-        }, array_values($teams));
+        // ── equalize game counts per division ─────────────────────────────────
+        // Find max scheduled games (W + L + postponed) among real teams per division.
+        $divMax = [];
+        foreach ($acc as $team) {
+            if ($team['is_phantom']) continue;
+            $div   = $team['reg_div'] ?: 'Sin División';
+            $total = $team['wins'] + $team['losses'] + $team['postponed'];
+            if (!isset($divMax[$div]) || $total > $divMax[$div]) {
+                $divMax[$div] = $total;
+            }
+        }
 
-        // Group and sort
+        // Pad each real team that has fewer games than the division maximum.
+        foreach ($acc as &$team) {
+            if ($team['is_phantom']) continue;
+            $div   = $team['reg_div'] ?: 'Sin División';
+            $total = $team['wins'] + $team['losses'] + $team['postponed'];
+            $diff  = max(0, ($divMax[$div] ?? $total) - $total);
+            if ($diff > 0) {
+                $team['losses']   += $diff;
+                $team['no_played'] = $diff;
+            }
+        }
+        unset($team);
+
+        // ── build output ──────────────────────────────────────────────────────
+        $divFilter = trim($_GET['division'] ?? '');
         $grouped   = [];
         $divisions = [];
-        foreach ($rows as $r) {
-            $div = $r['division'];
-            $grouped[$div][] = $r;
-            if (!in_array($div, $divisions)) $divisions[] = $div;
+
+        foreach ($acc as $team) {
+            $pDiv = $team['is_phantom']
+                ? ($team['phantom_div'] ?: 'Sin División')
+                : ($team['reg_div']    ?: 'Sin División');
+
+            if ($divFilter !== '' && $pDiv !== $divFilter) continue;
+
+            $played = $team['wins'] + $team['losses'];
+            $pct    = $played > 0 ? round($team['wins'] / $played, 3) : 0.0;
+
+            $grouped[$pDiv][] = [
+                'team_id'    => $team['team_id'],
+                'team_name'  => $team['team_name'],
+                'team_logo'  => $team['team_logo'],
+                'team_slug'  => $team['team_slug'],
+                'team_color' => $team['team_color'],
+                'division'   => $pDiv,
+                'wins'       => $team['wins'],
+                'losses'     => $team['losses'],
+                'postponed'  => $team['postponed'],
+                'no_played'  => $team['no_played'],
+                'played'     => $played,
+                'pct'        => $pct,
+                'is_phantom' => $team['is_phantom'],
+            ];
+
+            if (!in_array($pDiv, $divisions)) $divisions[] = $pDiv;
         }
+
         sort($divisions);
         foreach ($grouped as &$list) {
-            usort($list, fn($a, $b) => $b['pct'] <=> $a['pct'] ?: $b['wins'] <=> $a['wins']);
+            usort($list, function($a, $b) {
+                if ($a['is_phantom'] !== $b['is_phantom'])
+                    return $a['is_phantom'] ? 1 : -1;
+                return $b['pct'] <=> $a['pct'] ?: $b['wins'] <=> $a['wins'];
+            });
         }
 
         success(['grouped' => $grouped, 'divisions' => $divisions]);
