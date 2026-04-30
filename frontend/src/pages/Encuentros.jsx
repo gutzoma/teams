@@ -422,8 +422,11 @@ export default function Encuentros() {
           <div className="space-y-6">
             {Object.entries(grouped)
               .sort(([a], [b]) => {
-                if (a === 'ESP') return -1
-                if (b === 'ESP') return 1
+                const ORDER = ['ESP','AAA','AA','A','B','C1','C2','D','E','F','V']
+                const ia = ORDER.indexOf(a), ib = ORDER.indexOf(b)
+                if (ia !== -1 && ib !== -1) return ia - ib
+                if (ia !== -1) return -1
+                if (ib !== -1) return 1
                 return a.localeCompare(b)
               })
               .map(([division, encounters]) => (
